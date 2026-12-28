@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  /* SimplyCura hue-locked indigo + yellow design tokens */
+  --bg: #ffffff;
+  --surface: #f5f5fb;
+  --surface-alt: #ececf6;
+  --blue: #2e2874;
+  --blue-mid: #423aa3;
+  --blue-hover: #3f37a0;
+  --lit: #5a50d6;
+  --yel: #fdb913;
+  --yel-hover: #ffcb4a;
+  --w: #ffffff;
+  --ink: #1a1550;
+  --mute: #524e7e;
+  --line: rgba(46, 40, 116, 0.12);
+  --shadow-indigo-sm: 0 4px 14px rgba(46, 40, 116, 0.08);
+  --shadow-indigo-md: 0 10px 28px rgba(46, 40, 116, 0.1);
+  --shadow-indigo-lg: 0 22px 48px rgba(46, 40, 116, 0.14);
+  --shadow-amber-sm: 0 8px 20px rgba(140, 96, 0, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Slashed zeros for code, readouts, and tabular numerals */
+code,
+pre,
+kbd,
+samp {
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+output,
+.sc-num {
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+/* Always preserve crisp high-contrast focus rings */
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.sc-dark-focus:focus-visible,
+.sc-dark-focus :focus-visible {
+  outline: 3px solid var(--yel);
+  outline-offset: 3px;
+}
+
+/* Hanging quotation marks outside the left text edge */
+.sc-quote {
+  position: relative;
+  hanging-punctuation: first allow-end;
+}
+
+.sc-quote-text {
+  position: relative;
+  text-indent: 0;
+}
+
+.sc-quote-text::before {
+  content: "\201C";
+  position: absolute;
+  left: -0.48em;
+  top: -0.04em;
+  color: var(--yel);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Highlights extending past text bounds */
+.sc-highlight {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(
+    to top,
+    rgba(253, 185, 19, 0.38) 0%,
+    rgba(253, 185, 19, 0.38) 38%,
+    rgba(253, 185, 19, 0) 39%
+  );
+  padding-inline: 0.24em;
+  margin-inline: -0.14em;
+  border-radius: 3px;
+}
+
+/* Eased multi-stop gradient surfaces to avoid banding */
+.sc-hero-surface {
+  background:
+    radial-gradient(
+      68% 86% at 74% 44%,
+      rgba(232, 232, 248, 0.96) 0%,
+      rgba(237, 237, 250, 0.72) 26%,
+      rgba(244, 244, 252, 0.42) 52%,
+      rgba(251, 251, 254, 0.16) 76%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    #ffffff;
+}
+
+.sc-stage-surface {
+  background:
+    radial-gradient(
+      66% 74% at 50% 46%,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(250, 250, 254, 1) 28%,
+      rgba(242, 242, 251, 1) 54%,
+      rgba(232, 232, 246, 1) 80%,
+      rgba(225, 225, 243, 1) 100%
+    );
+}
+
+.sc-progress-fill {
+  background: linear-gradient(
+    90deg,
+    #2e2874 0%,
+    #40389b 24%,
+    #584fd0 48%,
+    #8d75b2 68%,
+    #d2a44c 84%,
+    #fdb913 100%
+  );
+}
+
+input[type="range"].sc-range {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  margin: 0;
+  cursor: grab;
+}
+input[type="range"].sc-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #2e2874 0%,
+    #433ba0 22%,
+    #5c52cf 45%,
+    #977dae 67%,
+    #d6a748 84%,
+    #fdb913 100%
+  );
+}
+input[type="range"].sc-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #2e2874 0%,
+    #433ba0 22%,
+    #5c52cf 45%,
+    #977dae 67%,
+    #d6a748 84%,
+    #fdb913 100%
+  );
+}
+input[type="range"].sc-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 7px solid var(--blue);
+  box-shadow: 0 4px 12px rgba(46, 40, 116, 0.25);
+}
+input[type="range"].sc-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 7px solid var(--blue);
+  box-shadow: 0 4px 12px rgba(46, 40, 116, 0.25);
+}
+
+/* Smooth reduced-motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom buzz animation for smart corrector demo */
+@keyframes sc-buzz {
+  50% {
+    transform: translateX(5px);
+  }
+}
+.sc-buzz {
+  animation: sc-buzz 0.12s 5;
+}
