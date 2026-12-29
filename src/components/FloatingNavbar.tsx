@@ -306,7 +306,7 @@ export function FloatingNavbar({
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="hidden border-b border-[#2e2874]/12 bg-white/98 px-8 pt-7 pb-9 shadow-[0_24px_48px_rgba(46,40,116,0.12)] backdrop-blur-xl lg:block lg:absolute lg:inset-x-0 lg:top-full"
+            className="hidden border-b border-[#0e0b2b]/14 bg-white/98 px-8 pt-7 pb-9 shadow-[0_24px_52px_rgba(14,11,43,0.12)] backdrop-blur-xl lg:block lg:absolute lg:inset-x-0 lg:top-full"
           >
             <div
               className={`mx-auto grid max-w-[1140px] gap-10 ${
@@ -315,8 +315,10 @@ export function FloatingNavbar({
             >
               {activeMega.showSeats && (
                 <div>
-                  <h4 className="mb-3 text-[14px] font-medium text-[#524e7e]">Our seats</h4>
-                  <div className="grid grid-cols-3 gap-4">
+                  <h4 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+                    Our seats
+                  </h4>
+                  <div className="grid grid-cols-3 gap-3">
                     {PRODUCTS.map((p) => (
                       <a
                         key={p.id}
@@ -325,15 +327,17 @@ export function FloatingNavbar({
                           e.preventDefault();
                           handleLink(p.id);
                         }}
-                        className="group rounded-[3px] border border-[#0e0b2b]/10 bg-[#f4f4f9] p-2.5 text-center text-[14px] font-medium text-[#0e0b2b] transition hover:border-[#0e0b2b]/40 hover:bg-white"
+                        className="group rounded-[3px] border border-[#0e0b2b]/10 bg-[#f4f4f9] p-2.5 text-center text-[14px] font-medium text-[#0e0b2b] no-underline transition-colors duration-150 hover:border-[#0e0b2b] hover:bg-[#0e0b2b] hover:text-white focus-visible:border-[#0e0b2b] focus-visible:bg-[#0e0b2b] focus-visible:text-white"
                       >
-                        <img
-                          src={`/img/${p.images[0]}.webp`}
-                          alt=""
-                          loading="lazy"
-                          className="mx-auto mb-2 h-[88px] w-auto object-contain"
-                        />
-                        <span className="group-hover:text-[#2e2874]">{p.name}</span>
+                        <span className="mb-2 flex h-[92px] items-center justify-center rounded-[2px] bg-white p-1.5">
+                          <img
+                            src={`/img/${p.images[0]}.webp`}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-auto object-contain"
+                          />
+                        </span>
+                        <span className="block font-medium">{p.name}</span>
                       </a>
                     ))}
                   </div>
@@ -342,8 +346,10 @@ export function FloatingNavbar({
 
               {activeMega.columns.map((col) => (
                 <div key={col.heading}>
-                  <h4 className="mb-2 text-[14px] font-medium text-[#524e7e]">{col.heading}</h4>
-                  <div className="flex flex-col">
+                  <h4 className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+                    {col.heading}
+                  </h4>
+                  <div className="flex flex-col gap-1">
                     {col.links.map((link) => (
                       <a
                         key={`${col.heading}-${link.label}`}
@@ -352,7 +358,7 @@ export function FloatingNavbar({
                           e.preventDefault();
                           handleLink(link.hash);
                         }}
-                        className="py-2 text-[17px] font-normal text-[#1a1550] transition hover:text-[#2e2874]"
+                        className="-mx-3 rounded-[2px] px-3 py-2.5 text-[16px] font-medium text-[#0e0b2b] no-underline transition-colors duration-150 hover:bg-[#0e0b2b] hover:text-white focus-visible:bg-[#0e0b2b] focus-visible:text-white"
                       >
                         {link.label}
                       </a>
@@ -374,18 +380,18 @@ export function FloatingNavbar({
             animate={{ opacity: 1, height: 'auto' }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="overflow-hidden border-b border-[#2e2874]/12 bg-white shadow-[0_20px_48px_rgba(46,40,116,0.14)] lg:hidden"
+            className="overflow-hidden border-b border-[#0e0b2b]/14 bg-white shadow-[0_20px_48px_rgba(14,11,43,0.14)] lg:hidden"
           >
             <div className="max-h-[calc(100svh-110px)] overflow-y-auto px-5 py-2">
               {NAV_GROUPS.map((group) => {
                 const isOpen = mobileExpanded === group.id;
                 return (
-                  <div key={group.id} className="border-t border-[#2e2874]/10 first:border-t-0">
+                  <div key={group.id} className="border-t border-[#0e0b2b]/10 first:border-t-0">
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setMobileExpanded(isOpen ? null : group.id)}
-                      className="flex min-h-[56px] w-full items-center justify-between text-left text-[19px] font-medium text-[#1a1550]"
+                      className="flex min-h-[56px] w-full items-center justify-between text-left text-[18px] font-semibold text-[#0e0b2b]"
                     >
                       <span>{group.label}</span>
                       <span className="font-semibold text-[#2e2874]">{isOpen ? '−' : '+'}</span>
@@ -395,7 +401,9 @@ export function FloatingNavbar({
                       <div className="space-y-5 pb-5">
                         {group.showSeats && (
                           <div>
-                            <h4 className="mb-2 text-[13px] font-medium text-[#524e7e]">Our seats</h4>
+                            <h4 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+                              Our seats
+                            </h4>
                             <div className="grid grid-cols-3 gap-2">
                               {PRODUCTS.map((p) => (
                                 <a
@@ -405,13 +413,15 @@ export function FloatingNavbar({
                                     e.preventDefault();
                                     handleLink(p.id);
                                   }}
-                                  className="rounded-[3px] bg-[#f4f4f9] p-2 text-center text-[12px] font-medium text-[#0e0b2b]"
+                                  className="rounded-[3px] border border-[#0e0b2b]/10 bg-[#f4f4f9] p-2 text-center text-[12px] font-medium text-[#0e0b2b] no-underline transition-colors duration-150 hover:border-[#0e0b2b] hover:bg-[#0e0b2b] hover:text-white active:bg-[#0e0b2b] active:text-white"
                                 >
-                                  <img
-                                    src={`/img/${p.images[0]}.webp`}
-                                    alt=""
-                                    className="mx-auto mb-1 h-14 object-contain"
-                                  />
+                                  <span className="mb-1 flex h-14 items-center justify-center rounded-[2px] bg-white p-1">
+                                    <img
+                                      src={`/img/${p.images[0]}.webp`}
+                                      alt=""
+                                      className="h-full object-contain"
+                                    />
+                                  </span>
                                   {p.name}
                                 </a>
                               ))}
@@ -420,8 +430,10 @@ export function FloatingNavbar({
                         )}
                         {group.columns.map((col) => (
                           <div key={col.heading}>
-                            <h4 className="mb-1 text-[13px] font-medium text-[#524e7e]">{col.heading}</h4>
-                            <div className="flex flex-col">
+                            <h4 className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+                              {col.heading}
+                            </h4>
+                            <div className="flex flex-col gap-1">
                               {col.links.map((link) => (
                                 <a
                                   key={`${col.heading}-${link.label}`}
@@ -430,7 +442,7 @@ export function FloatingNavbar({
                                     e.preventDefault();
                                     handleLink(link.hash);
                                   }}
-                                  className="py-2 text-[16px] text-[#1a1550] hover:text-[#2e2874]"
+                                  className="-mx-2 rounded-[2px] px-2.5 py-2.5 text-[16px] font-medium text-[#0e0b2b] no-underline transition-colors duration-150 hover:bg-[#0e0b2b] hover:text-white focus-visible:bg-[#0e0b2b] focus-visible:text-white active:bg-[#0e0b2b] active:text-white"
                                 >
                                   {link.label}
                                 </a>
