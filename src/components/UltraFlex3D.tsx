@@ -301,15 +301,9 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
   const beatRef = useRef<0 | 1 | 2>(0);
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
-  const [swatchId, setSwatchId] = useState<string>(CUSHION_SWATCHES[0].id);
-  const targetFabricColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].cushionHex));
-  const targetPipingColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].pipingHex));
-
-  useEffect(() => {
-    const found = CUSHION_SWATCHES.find((s) => s.id === swatchId) ?? CUSHION_SWATCHES[0];
-    targetFabricColRef.current.set(found.cushionHex);
-    targetPipingColRef.current.set(found.pipingHex);
-  }, [swatchId]);
+  const defaultSwatch = CUSHION_SWATCHES[0];
+  const targetFabricColRef = useRef(new THREE.Color(defaultSwatch.cushionHex));
+  const targetPipingColRef = useRef(new THREE.Color(defaultSwatch.pipingHex));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -401,8 +395,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     loadChairGLB()
       .then((src) => {
         if (disposed) return;
-        const initSw = CUSHION_SWATCHES.find((s) => s.id === swatchId) ?? CUSHION_SWATCHES[0];
-        const cloned = cloneAndWireChair(src, initSw);
+        const cloned = cloneAndWireChair(src, defaultSwatch);
         parts = cloned.parts;
         fabricMats = cloned.fabricMats;
         pipingMats = cloned.pipingMats;
@@ -593,11 +586,6 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
               See Adult Foldable
             </button>
           </div>
-        </div>
-
-        {/* Cushion Color Reference Switcher — docked cleanly at bottom-center */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-4 md:bottom-7">
-          <CushionColorStrip activeId={swatchId} onSelect={setSwatchId} />
         </div>
       </div>
     </section>
