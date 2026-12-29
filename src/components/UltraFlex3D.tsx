@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CUSHION_SWATCHES, formatINR, type CushionSwatch } from '@/data/siteData';
 
 const MODEL_URL = '/assets/3d/ultra_flex_v14_clean_mesh.glb';
 
@@ -50,23 +51,101 @@ interface PartEntry {
   rotOff: THREE.Euler;
 }
 
-function cloneAndWireChair(src: THREE.Group): { model: THREE.Group; parts: PartEntry[] } {
+interface ChairRefs {
+  model: THREE.Group;
+  parts: PartEntry[];
+  fabricMats: THREE.MeshStandardMaterial[];
+  pipingMats: THREE.MeshStandardMaterial[];
+}
+
+// Convert the baked teal corduroy fabric map once to a bright neutral grayscale map
+// so tinting material.color produces accurate Teal / Black / Grey / Slate with ribs intact.
+let cachedNeutralFabricMap: THREE.CanvasTexture | null = null;
+function getNeutralFabricMap(sourceMap: THREE.Texture | null): THREE.CanvasTexture | null {
+  if (!sourceMap) return null;
+  if (cachedNeutralFabricMap) return cachedNeutralFabricMap;
+  const img = sourceMap.image as HTMLImageElement | HTMLCanvasElement | ImageBitmap | undefined;
+  if (!img) return null;
+  const w = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width || 512;
+  const h = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height || 512;
+  const off = document.createElement('canvas');
+  off.width = Math.min(w, 1024);
+  off.height = Math.min(h, 1024);
+  const ctx = off.getContext('2d');
+  if (!ctx) return null;
+  try {
+    ctx.drawImage(img as CanvasImageSource, 0, 0, off.width, off.height);
+    const id = ctx.getImageData(0, 0, off.width, off.height);
+    const d = id.data;
+    // Measure average luminance so we normalize peak corduroy ridges near white (~236)
+    let sum = 0;
+    const count = d.length / 4;
+    for (let i = 0; i < d.length; i += 16) {
+      sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    }
+    const avgLum = Math.max(24, sum / Math.max(1, count / 4));
+    const gain = Math.min(3.4, 212 / avgLum);
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      // Slight contrast boost keeps fine vertical corduroy ribs sharp in light Grey and dark Black
+      const contrasted = ((lum - avgLum) * 1.45 + avgLum) * gain;
+      const v = Math.max(110, Math.min(255, Math.round(contrasted)));
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+    }
+    ctx.putImageData(id, 0, 0);
+    const tex = new THREE.CanvasTexture(off);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = sourceMap.flipY;
+    tex.wrapS = sourceMap.wrapS;
+    tex.wrapT = sourceMap.wrapT;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    cachedNeutralFabricMap = tex;
+    return tex;
+  } catch {
+    return null;
+  }
+}
+
+function cloneAndWireChair(src: THREE.Group, initialSwatch: CushionSwatch): ChairRefs {
   const model = src.clone(true);
   const byName: Record<string, THREE.Object3D> = {};
+  const fabricMats: THREE.MeshStandardMaterial[] = [];
+  const pipingMats: THREE.MeshStandardMaterial[] = [];
+
+  const handleMat = (m: THREE.Material) => {
+    const c = m.clone();
+    c.side = THREE.DoubleSide;
+    const matName = (c.name || '').toLowerCase();
+    if (matName.includes('cushion') && matName.includes('fabric')) {
+      const std = c as THREE.MeshStandardMaterial;
+      const neutral = getNeutralFabricMap(std.map);
+      if (neutral) {
+        std.map = neutral;
+      }
+      std.color.set(initialSwatch.cushionHex);
+      std.roughness = 0.88;
+      std.needsUpdate = true;
+      fabricMats.push(std);
+    } else if (matName.includes('piping') || matName.includes('darkteal')) {
+      const std = c as THREE.MeshStandardMaterial;
+      std.color.set(initialSwatch.pipingHex);
+      std.needsUpdate = true;
+      pipingMats.push(std);
+    }
+    return c;
+  };
+
   model.traverse((ch) => {
     if (ch.name) byName[ch.name] = ch;
     if ((ch as THREE.Mesh).isMesh) {
       const mesh = ch as THREE.Mesh;
       if (Array.isArray(mesh.material)) {
-        mesh.material = mesh.material.map((m) => {
-          const c = m.clone();
-          c.side = THREE.DoubleSide;
-          return c;
-        });
+        mesh.material = mesh.material.map(handleMat);
       } else if (mesh.material) {
-        const c = mesh.material.clone();
-        c.side = THREE.DoubleSide;
-        mesh.material = c;
+        mesh.material = handleMat(mesh.material);
       }
     }
   });
@@ -91,7 +170,81 @@ function cloneAndWireChair(src: THREE.Group): { model: THREE.Group; parts: PartE
       rotOff: EXPLODE_ROTS[name] ?? new THREE.Euler(),
     });
   }
-  return { model, parts };
+  return { model, parts, fabricMats, pipingMats };
+}
+
+function CushionColorStrip({
+  activeId,
+  onSelect,
+  compact = false,
+}: {
+  activeId: string;
+  onSelect: (id: string) => void;
+  compact?: boolean;
+}) {
+  const active = CUSHION_SWATCHES.find((s) => s.id === activeId) ?? CUSHION_SWATCHES[0];
+
+  return (
+    <div
+      role="group"
+      aria-label="Cushion color reference switcher"
+      className={`pointer-events-auto inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#2e2874]/12 bg-white/92 backdrop-blur-md shadow-[0_10px_28px_rgba(46,40,116,0.1)] ${
+        compact ? 'px-3 py-2' : 'px-3.5 py-2.5 sm:px-4'
+      }`}
+    >
+      {/* Active reference product thumbnail */}
+      <div className="flex items-center gap-2.5 border-r border-[#2e2874]/12 pr-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f5f5fb] p-1">
+          <img
+            src={active.refImage}
+            alt={`Reference photo of ${active.productName} (${active.colorName})`}
+            className="h-full w-full object-contain"
+          />
+        </div>
+        <div className="min-w-0 leading-tight">
+          <span className="block text-[11px] font-medium uppercase tracking-wide text-[#524e7e]">
+            Ref color
+          </span>
+          <span className="block truncate text-[13px] font-semibold text-[#1a1550]">
+            {active.colorName}
+          </span>
+          {!compact && (
+            <span className="sc-num block text-[11px] font-medium text-[#2e2874]">
+              {active.label} · {formatINR(active.price)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Swatch buttons matching real product cushions */}
+      <div className="flex items-center gap-2">
+        {CUSHION_SWATCHES.map((swatch) => {
+          const isSelected = swatch.id === active.id;
+          return (
+            <button
+              key={swatch.id}
+              type="button"
+              aria-pressed={isSelected}
+              title={`${swatch.label} — ${swatch.colorName} (${formatINR(swatch.price)})`}
+              aria-label={`Change cushion color to ${swatch.colorName} (${swatch.label})`}
+              onClick={() => onSelect(swatch.id)}
+              className={`group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition ${
+                isSelected
+                  ? 'scale-105 border-[#fdb913] bg-white shadow-[0_4px_12px_rgba(46,40,116,0.2)]'
+                  : 'border-[#2e2874]/15 bg-[#f5f5fb] hover:border-[#2e2874]/45'
+              }`}
+            >
+              <span
+                className="h-6 w-6 rounded-full border border-[#1a1550]/15"
+                style={{ backgroundColor: swatch.cushionHex }}
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function applyExplode(parts: PartEntry[], assembleP: number) {
@@ -128,6 +281,15 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
   const beatRef = useRef<0 | 1 | 2>(0);
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
+  const [swatchId, setSwatchId] = useState<string>(CUSHION_SWATCHES[0].id);
+  const targetFabricColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].cushionHex));
+  const targetPipingColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].pipingHex));
+
+  useEffect(() => {
+    const found = CUSHION_SWATCHES.find((s) => s.id === swatchId) ?? CUSHION_SWATCHES[0];
+    targetFabricColRef.current.set(found.cushionHex);
+    targetPipingColRef.current.set(found.pipingHex);
+  }, [swatchId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -182,6 +344,8 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     root.add(shadow);
 
     let parts: PartEntry[] = [];
+    let fabricMats: THREE.MeshStandardMaterial[] = [];
+    let pipingMats: THREE.MeshStandardMaterial[] = [];
     let modelReady = false;
     let targetT = 0;
     let currentT = 0;
@@ -215,8 +379,11 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     loadChairGLB()
       .then((src) => {
         if (disposed) return;
-        const cloned = cloneAndWireChair(src);
+        const initSw = CUSHION_SWATCHES.find((s) => s.id === swatchId) ?? CUSHION_SWATCHES[0];
+        const cloned = cloneAndWireChair(src, initSw);
         parts = cloned.parts;
+        fabricMats = cloned.fabricMats;
+        pipingMats = cloned.pipingMats;
         root.add(cloned.model);
         applyExplode(parts, 0);
         modelReady = true;
@@ -261,6 +428,15 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       // 3) Choreographed 360° scroll rotation (starts slight 3/4, spins smoothly around rear hinge, lands at crisp hero 3/4)
       const idleFloat = reducedMotion ? 0 : Math.sin(now * 0.0005) * 0.035;
       root.rotation.y = -0.35 + t * (Math.PI * 2 + 0.65) + idleFloat;
+
+      // Smoothly lerp 3D cushion fabric & piping colors toward active reference swatch
+      const colLerp = reducedMotion ? 1 : 0.14;
+      for (const fm of fabricMats) {
+        fm.color.lerp(targetFabricColRef.current, colLerp);
+      }
+      for (const pm of pipingMats) {
+        pm.color.lerp(targetPipingColRef.current, colLerp);
+      }
 
       shadowMat.opacity = 0.06 + 0.1 * assembleP;
       shadow.scale.setScalar(1.24 - 0.24 * assembleP);
@@ -391,6 +567,11 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
             </button>
           </div>
         </div>
+
+        {/* Cushion Color Reference Switcher — docked cleanly at bottom-center */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-4 md:bottom-7">
+          <CushionColorStrip activeId={swatchId} onSelect={setSwatchId} />
+        </div>
       </div>
     </section>
   );
@@ -400,15 +581,30 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
    2. Product Page Interactive 3D Viewer (#adult-foldable)
       Clean orbit + gentle explode slider (no bloated HUD clutter)
    ========================================================================= */
-export function ProductViewer3D() {
+export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [explodeVal, setExplodeVal] = useState(100);
+  const defaultSw =
+    CUSHION_SWATCHES.find((s) => s.id === initialSwatchId)?.id ?? CUSHION_SWATCHES[0].id;
+  const [swatchId, setSwatchId] = useState(defaultSw);
   const targetPRef = useRef(1);
+  const targetFabricColRef = useRef(
+    new THREE.Color((CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0]).cushionHex)
+  );
+  const targetPipingColRef = useRef(
+    new THREE.Color((CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0]).pipingHex)
+  );
 
   useEffect(() => {
     targetPRef.current = explodeVal / 100;
   }, [explodeVal]);
+
+  useEffect(() => {
+    const found = CUSHION_SWATCHES.find((s) => s.id === swatchId) ?? CUSHION_SWATCHES[0];
+    targetFabricColRef.current.set(found.cushionHex);
+    targetPipingColRef.current.set(found.pipingHex);
+  }, [swatchId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -462,6 +658,8 @@ export function ProductViewer3D() {
     scene.add(root);
 
     let parts: PartEntry[] = [];
+    let fabricMats: THREE.MeshStandardMaterial[] = [];
+    let pipingMats: THREE.MeshStandardMaterial[] = [];
     let currentP = targetPRef.current;
 
     function fit() {
@@ -483,19 +681,30 @@ export function ProductViewer3D() {
 
     loadChairGLB().then((src) => {
       if (disposed) return;
-      const cloned = cloneAndWireChair(src);
+      const initSw = CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0];
+      const cloned = cloneAndWireChair(src, initSw);
       parts = cloned.parts;
+      fabricMats = cloned.fabricMats;
+      pipingMats = cloned.pipingMats;
       root.add(cloned.model);
       applyExplode(parts, currentP);
       fit();
       setLoaded(true);
     });
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
     const loop = () => {
       rafId = requestAnimationFrame(loop);
       currentP += (targetPRef.current - currentP) * 0.12;
       applyExplode(parts, currentP);
+      const colLerp = reducedMotion ? 1 : 0.14;
+      for (const fm of fabricMats) {
+        fm.color.lerp(targetFabricColRef.current, colLerp);
+      }
+      for (const pm of pipingMats) {
+        pm.color.lerp(targetPipingColRef.current, colLerp);
+      }
       shadowMat.opacity = 0.06 + 0.1 * currentP;
       shadow.scale.setScalar(1.25 - 0.25 * currentP);
       controls.update();
@@ -537,6 +746,9 @@ export function ProductViewer3D() {
           <span>Exploded</span>
           <span>Assembled</span>
         </div>
+      </div>
+      <div className="mt-3 flex justify-center">
+        <CushionColorStrip activeId={swatchId} onSelect={setSwatchId} compact />
       </div>
     </div>
   );

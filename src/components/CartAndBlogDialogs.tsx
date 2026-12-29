@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { BLOGS, PRODUCTS } from '@/data/siteData';
+import { BLOGS, formatINR, PRODUCTS } from '@/data/siteData';
 
 interface CartDialogProps {
   open: boolean;
@@ -14,6 +14,8 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
   const [payMsg, setPayMsg] = useState('');
   const reduceMotion = useReducedMotion() ?? false;
   const items = PRODUCTS.filter((p) => (cart[p.id] || 0) > 0);
+  const hasUnpriced = items.some((p) => !p.price);
+  const subtotal = items.reduce((sum, p) => sum + (p.price ?? 0) * (cart[p.id] || 0), 0);
 
   useEffect(() => {
     if (!open) {
@@ -74,25 +76,35 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
                         className="rounded-lg bg-[#eeedf8] p-2.5"
                       />
                       <div>
-                        <h4 className="text-[19px] font-medium">{p.name}</h4>
-                        <div className="mt-2 inline-flex items-center rounded-lg bg-[#f3f2fb]">
-                          <button
-                            type="button"
-                            onClick={() => onUpdateQty(p.id, -1)}
-                            aria-label={`Fewer ${p.name}`}
-                            className="h-11 w-11 text-[20px] text-[#1a1550]"
-                          >
-                            −
-                          </button>
-                          <output className="min-w-[28px] text-center">{cart[p.id]}</output>
-                          <button
-                            type="button"
-                            onClick={() => onUpdateQty(p.id, 1)}
-                            aria-label={`More ${p.name}`}
-                            className="h-11 w-11 text-[20px] text-[#1a1550]"
-                          >
-                            +
-                          </button>
+                        <h4 className="text-[18px] font-semibold leading-tight">{p.name}</h4>
+                        <p className="mt-0.5 text-[13px] text-[#524e7e]">
+                          {p.skuLabel} · {p.color}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <div className="inline-flex items-center rounded-lg bg-[#f5f5fb]">
+                            <button
+                              type="button"
+                              onClick={() => onUpdateQty(p.id, -1)}
+                              aria-label={`Fewer ${p.name}`}
+                              className="h-10 w-10 text-[20px] text-[#1a1550]"
+                            >
+                              −
+                            </button>
+                            <output className="sc-num min-w-[26px] text-center text-[15px] font-medium">
+                              {cart[p.id]}
+                            </output>
+                            <button
+                              type="button"
+                              onClick={() => onUpdateQty(p.id, 1)}
+                              aria-label={`More ${p.name}`}
+                              className="h-10 w-10 text-[20px] text-[#1a1550]"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <span className="sc-num text-[15px] font-semibold text-[#2e2874]">
+                            {p.price ? formatINR(p.price * (cart[p.id] || 0)) : 'TBD'}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -104,11 +116,22 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
             </div>
 
             <div className="mt-auto">
-              <div className="flex justify-between border-t border-[#dddbef] py-4 text-[17px]">
-                <span>Total</span>
-                <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[15px] opacity-85">
-                  Price to confirm
-                </span>
+              <div className="flex items-baseline justify-between border-t border-[#2e2874]/12 py-4 text-[17px]">
+                <span className="font-medium">Total</span>
+                {items.length === 0 ? (
+                  <span className="sc-num font-semibold text-[#2e2874]">{formatINR(0)}</span>
+                ) : hasUnpriced ? (
+                  <span className="sc-num font-semibold text-[#2e2874]">
+                    {formatINR(subtotal)}+{' '}
+                    <span className="ml-1 inline-block rounded-md border border-dashed border-current px-2 py-0.5 text-[12px] font-normal opacity-80">
+                      + TBD item
+                    </span>
+                  </span>
+                ) : (
+                  <span className="sc-num text-[22px] font-semibold text-[#2e2874]">
+                    {formatINR(subtotal)}
+                  </span>
+                )}
               </div>
               {items.length > 0 && (
                 <button

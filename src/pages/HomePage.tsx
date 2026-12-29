@@ -3,9 +3,9 @@ import BlurText from '@/components/BlurText';
 import CountUp from '@/components/CountUp';
 import ShinyText from '@/components/ShinyText';
 import { PersonSvg, PlaceSceneSvg } from '@/components/Illustrations';
-import { ProductCard } from '@/components/ProductCard';
+import { CylindricalCarousel } from '@/components/CylindricalCarousel';
 import { ScrollShowcase3D } from '@/components/UltraFlex3D';
-import { PLACE_NAMES, PRODUCTS } from '@/data/siteData';
+import { FEATURED_LOOP_IDS, PLACE_NAMES, PRODUCTS } from '@/data/siteData';
 
 const POSTURE_ROWS = [
   ['Hips', 'Slide forward', 'Stay back'],
@@ -16,12 +16,17 @@ const POSTURE_ROWS = [
 
 interface HomePageProps {
   onNavigate: (hash: string) => void;
+  onAddToCart: (id: string, qty: number) => void;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
   const [posture, setPosture] = useState(100);
   const [foldFrame, setFoldFrame] = useState(0);
   const [placeIdx, setPlaceIdx] = useState(0);
+
+  const featuredFour = FEATURED_LOOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
+    (p): p is (typeof PRODUCTS)[number] => Boolean(p)
+  );
 
   const t = posture / 100;
 
@@ -197,13 +202,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Range horizontal strip with SpotlightCard */}
+      {/* Cylindrical 4-variant loop showcasing pricing, numericals & add to cart */}
       <section className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,120px)] text-[#1a1550]">
         <div className="mx-auto max-w-[1240px]">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
-              One for every body.
-            </h2>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <span className="mb-2 inline-block h-1 w-10 rounded-full bg-[#fdb913]" />
+              <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+                Four signature seats.
+              </h2>
+              <p className="mt-2.5 max-w-[36em] text-[17px] text-[#524e7e]">
+                Drag or step around the loop to compare pricing, cushion colors, and add straight to
+                your cart.
+              </p>
+            </div>
             <a
               href="#posture"
               onClick={(e) => {
@@ -212,21 +224,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
               }}
               className="inline-flex min-h-[48px] items-center justify-center rounded-md bg-[#eef0fa] px-7 font-medium whitespace-nowrap text-[#2e2874] transition hover:bg-[#dfe2f6]"
             >
-              See the range
+              See all 6 seats
             </a>
           </div>
 
-          <div
-            tabIndex={0}
-            aria-label="Product range"
-            className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4"
-          >
-            {PRODUCTS.map((p) => (
-              <div key={p.id} className="w-[min(300px,74vw)] shrink-0 snap-start">
-                <ProductCard product={p} onSelect={(id) => onNavigate(id)} />
-              </div>
-            ))}
-          </div>
+          <CylindricalCarousel
+            products={featuredFour}
+            onSelect={(id) => onNavigate(id)}
+            onAddToCart={onAddToCart}
+          />
         </div>
       </section>
 

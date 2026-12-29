@@ -267,7 +267,9 @@ export default function App() {
 
       {/* Active route */}
       <div className="flex-1">
-        {route.page === 'home' && <HomePage onNavigate={handleNavigate} />}
+        {route.page === 'home' && (
+          <HomePage onNavigate={handleNavigate} onAddToCart={handleAddToCart} />
+        )}
         {route.page === 'posture' && <PosturePage onNavigate={handleNavigate} />}
         {route.page === 'shop' && (
           <ProductPage

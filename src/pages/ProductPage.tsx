@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProductViewer3D } from '@/components/UltraFlex3D';
-import { PRODUCTS, type SeatProduct } from '@/data/siteData';
+import { formatINR, PRODUCTS, type SeatProduct } from '@/data/siteData';
 
 interface ProductPageProps {
   product: SeatProduct;
@@ -78,7 +78,7 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
           )}
 
           {mode === '3d' && product.has3d ? (
-            <ProductViewer3D />
+            <ProductViewer3D initialSwatchId={product.id} />
           ) : (
             <div className="flex flex-1 flex-col justify-center">
               <div
@@ -140,10 +140,19 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
           </h1>
           <p className="mt-3 mb-6 text-[18px] font-light text-[#5b5788]">{product.line}</p>
           <p className="mb-6 text-[26px]">
-            ₹{' '}
-            <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[16px] opacity-85">
-              Price to confirm
-            </span>
+            {product.price ? (
+              <>
+                <b className="sc-num font-semibold text-[#2e2874]">{formatINR(product.price)}</b>{' '}
+                <span className="text-[14px] font-normal text-[#524e7e]">MRP incl. of taxes</span>
+              </>
+            ) : (
+              <>
+                ₹{' '}
+                <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[16px] opacity-85">
+                  Price to confirm
+                </span>
+              </>
+            )}
           </p>
 
           <p className="mb-2.5 mt-6 font-medium">Choose your seat</p>

@@ -1,12 +1,27 @@
 export interface SeatProduct {
   id: string;
   name: string;
+  skuLabel: string;
+  price?: number;
   who: 'Adults' | 'Kids';
   fold: boolean;
   line: string;
   color: string;
+  cushionHex: string;
+  pipingHex: string;
   images: string[];
   has3d?: boolean;
+}
+
+export interface CushionSwatch {
+  id: string;
+  label: string;
+  productName: string;
+  colorName: string;
+  cushionHex: string;
+  pipingHex: string;
+  refImage: string;
+  price: number;
 }
 
 const r8 = (prefix: string) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `${prefix}${n}`);
@@ -15,59 +30,134 @@ export const PRODUCTS: SeatProduct[] = [
   {
     id: 'adult-foldable',
     name: 'Adult Foldable',
+    skuLabel: 'Ultra Flex',
+    price: 6500,
     who: 'Adults',
     fold: true,
     line: 'Folds up. Goes anywhere.',
-    color: 'Blue',
+    color: 'Teal Blue',
+    cushionHex: '#3c5f72',
+    pipingHex: '#233a47',
     images: r8('af'),
     has3d: true,
   },
   {
     id: 'adult-black',
     name: 'Adult Black',
+    skuLabel: 'Ultra – Black',
+    price: 5800,
     who: 'Adults',
     fold: false,
     line: 'One piece. Always ready.',
     color: 'Black',
+    cushionHex: '#22242a',
+    pipingHex: '#101116',
     images: r8('ab'),
   },
   {
     id: 'adult-grey',
     name: 'Adult Grey',
+    skuLabel: 'Ultra – Grey',
+    price: 5800,
     who: 'Adults',
     fold: false,
     line: 'One piece. Soft grey.',
-    color: 'Grey',
+    color: 'Cool Grey',
+    cushionHex: '#a1a9b0',
+    pipingHex: '#717a82',
     images: ['adult-grey'],
   },
   {
     id: 'kids-foldable',
     name: 'Kids Foldable',
+    skuLabel: 'Essential Flex',
+    price: 3800,
     who: 'Kids',
     fold: true,
     line: 'Space print. Folds for school.',
-    color: 'Space print',
+    color: 'Space Slate',
+    cushionHex: '#737685',
+    pipingHex: '#4c4f5e',
     images: r8('kf'),
   },
   {
     id: 'kids-black',
     name: 'Kids Black',
+    skuLabel: 'Essential',
+    price: 3000,
     who: 'Kids',
     fold: false,
     line: 'One piece. Made for study time.',
     color: 'Black',
+    cushionHex: '#24262c',
+    pipingHex: '#111216',
     images: ['kids-black'],
   },
   {
     id: 'kids-grey',
     name: 'Kids Grey',
+    skuLabel: 'Essential Grey',
     who: 'Kids',
     fold: false,
     line: 'One piece. Easy to match.',
     color: 'Grey',
+    cushionHex: '#8d949c',
+    pipingHex: '#5f666e',
     images: r8('kg'),
   },
 ];
+
+export const FEATURED_LOOP_IDS = [
+  'adult-foldable',
+  'adult-black',
+  'adult-grey',
+  'kids-foldable',
+] as const;
+
+export const CUSHION_SWATCHES: CushionSwatch[] = [
+  {
+    id: 'adult-foldable',
+    label: 'Ultra Flex',
+    productName: 'Adult Foldable',
+    colorName: 'Teal Blue',
+    cushionHex: '#3c5f72',
+    pipingHex: '#233a47',
+    refImage: '/img/af0.webp',
+    price: 6500,
+  },
+  {
+    id: 'adult-black',
+    label: 'Ultra – Black',
+    productName: 'Adult Black',
+    colorName: 'Charcoal Black',
+    cushionHex: '#22242a',
+    pipingHex: '#101116',
+    refImage: '/img/ab0.webp',
+    price: 5800,
+  },
+  {
+    id: 'adult-grey',
+    label: 'Ultra – Grey',
+    productName: 'Adult Grey',
+    colorName: 'Cool Grey',
+    cushionHex: '#a1a9b0',
+    pipingHex: '#717a82',
+    refImage: '/img/adult-grey.webp',
+    price: 5800,
+  },
+  {
+    id: 'kids-foldable',
+    label: 'Essential Flex',
+    productName: 'Kids Foldable',
+    colorName: 'Space Slate',
+    cushionHex: '#737685',
+    pipingHex: '#4c4f5e',
+    refImage: '/img/kf0.webp',
+    price: 3800,
+  },
+];
+
+export const formatINR = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 
 export const getProductById = (id: string) => PRODUCTS.find((p) => p.id === id);
 
