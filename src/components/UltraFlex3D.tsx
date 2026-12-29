@@ -208,7 +208,7 @@ function CushionColorStrip({
     <div
       role="group"
       aria-label="Cushion color reference switcher"
-      className={`pointer-events-auto inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#2e2874]/12 bg-white/92 backdrop-blur-md shadow-[0_10px_28px_rgba(46,40,116,0.1)] ${
+      className={`pointer-events-auto inline-flex flex-wrap items-center gap-2.5 rounded-[3px] border border-[#0e0b2b]/14 bg-white/95 backdrop-blur-md shadow-[0_10px_28px_rgba(14,11,43,0.1)] ${
         compact ? 'px-3 py-2' : 'px-3.5 py-2.5 sm:px-4'
       }`}
     >
@@ -248,14 +248,14 @@ function CushionColorStrip({
               title={`${swatch.label} — ${swatch.colorName} (${formatINR(swatch.price)})`}
               aria-label={`Change cushion color to ${swatch.colorName} (${swatch.label})`}
               onClick={() => onSelect(swatch.id)}
-              className={`group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition ${
+              className={`group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border-2 transition ${
                 isSelected
-                  ? 'scale-105 border-[#fdb913] bg-white shadow-[0_4px_12px_rgba(46,40,116,0.2)]'
-                  : 'border-[#2e2874]/15 bg-[#f5f5fb] hover:border-[#2e2874]/45'
+                  ? 'border-[#0e0b2b] bg-white shadow-[0_4px_10px_rgba(14,11,43,0.18)]'
+                  : 'border-[#0e0b2b]/12 bg-[#f4f4f9] hover:border-[#0e0b2b]/45'
               }`}
             >
               <span
-                className="h-6 w-6 rounded-full border border-[#1a1550]/15"
+                className="h-6 w-6 rounded-[1px] border border-[#0e0b2b]/15"
                 style={{ backgroundColor: swatch.cushionHex }}
                 aria-hidden="true"
               />
@@ -497,11 +497,6 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
         className="sc-stage-surface sticky w-full overflow-hidden"
         style={{ top: 'var(--header-h, 102px)', height: 'calc(100svh - var(--header-h, 102px))' }}
       >
-        {/* Soft background ambient ring */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[min(540px,90vw)] w-[min(540px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#2e2874]/10"
-        />
         <canvas
           ref={canvasRef}
           className="block h-full w-full touch-pan-y"
@@ -570,8 +565,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
                 : 'pointer-events-none absolute translate-y-4 opacity-0'
             }`}
           >
-            <span className="mb-3 inline-block h-1 w-10 rounded-full bg-[#fdb913]" />
-            <h2 className="text-[clamp(28px,3.8vw,46px)] font-medium leading-[1.06] tracking-[-0.025em] text-[#1a1550]">
+            <h2 className="text-[clamp(30px,3.8vw,48px)] font-semibold leading-[1.03] tracking-[-0.03em] text-[#0e0b2b]">
               Nine precision parts.
             </h2>
             <p className="mt-3 text-[16px] font-normal leading-relaxed text-[#524e7e] md:text-[18px]">
@@ -581,7 +575,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
 
           {/* Beat 1 — Chair rotating in CENTER, subtle caption low-left */}
           <div
-            className={`max-w-[340px] self-start rounded-xl border border-[#2e2874]/10 bg-white/88 px-4 py-3 shadow-[0_8px_24px_rgba(46,40,116,0.08)] backdrop-blur-md transition-[opacity,transform] duration-500 md:mt-auto md:mb-10 ${
+            className={`max-w-[340px] self-start rounded-[3px] border border-[#0e0b2b]/12 bg-white/92 px-5 py-4 shadow-[0_10px_28px_rgba(14,11,43,0.08)] backdrop-blur-md transition-[opacity,transform] duration-500 md:mt-auto md:mb-10 ${
               beat === 1
                 ? 'translate-y-0 opacity-100'
                 : 'pointer-events-none absolute translate-y-4 opacity-0'
@@ -603,17 +597,16 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
                 : 'pointer-events-none absolute translate-y-4 opacity-0'
             }`}
           >
-            <span className="mb-3 inline-block h-1 w-10 rounded-full bg-[#fdb913]" />
-            <h2 className="text-[clamp(28px,3.8vw,46px)] font-medium leading-[1.06] tracking-[-0.025em] text-[#1a1550]">
+            <h2 className="text-[clamp(30px,3.8vw,48px)] font-semibold leading-[1.03] tracking-[-0.03em] text-[#0e0b2b]">
               Locked in one motion.
             </h2>
-            <p className="mt-3 text-[16px] font-normal leading-relaxed text-[#524e7e] md:text-[18px]">
+            <p className="mt-3 text-[16px] font-normal leading-relaxed text-[#4f4b74] md:text-[18px]">
               No tools. No straps. No batteries. Unfold on chairs, sofas, floors, or car seats.
             </p>
             <button
               type="button"
               onClick={onNavigateProduct}
-              className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-md bg-[#2e2874] px-7 font-medium whitespace-nowrap text-white shadow-[0_8px_20px_rgba(46,40,116,0.18)] transition hover:bg-[#3f37a0]"
+              className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-7 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874]"
             >
               See Adult Foldable
             </button>
@@ -781,7 +774,7 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
   return (
     <div className="flex flex-1 flex-col">
       {/* Stage keeps a comfortable minimum height */}
-      <div className="sc-stage-surface relative min-h-[360px] flex-1 overflow-hidden rounded-xl">
+      <div className="sc-stage-surface relative min-h-[360px] flex-1 overflow-hidden rounded-[3px] border border-[#0e0b2b]/10">
         <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
         {!loaded && !error && (
           <div

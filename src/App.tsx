@@ -294,11 +294,11 @@ export default function App() {
           {announcement}
         </div>
 
-        {/* Unified sticky top bar: preview disclaimer + floating glassmorphic navbar */}
+        {/* Unified sticky top bar: sleek obsidian disclaimer + sharp architectural navbar */}
         <div ref={headerWrapRef} className="sticky top-0 z-40">
-          <div className="bg-[#fdb913] px-4 py-1.5 text-center text-[13px] font-medium leading-snug text-[#1a1550] sm:text-[14px]">
-            Design preview. &ldquo;To confirm&rdquo; marks details SimplyCura still needs to give.
-            Orders are not live.
+          <div className="bg-[#0e0b2b] px-4 py-1.5 text-center text-[12px] font-medium tracking-[0.02em] leading-snug text-white/90 sm:text-[13px]">
+            Design preview &mdash; &ldquo;To confirm&rdquo; marks details SimplyCura still needs to
+            provide. Orders are not live.
           </div>
           <FloatingNavbar
             currentPage={route.page}
@@ -337,7 +337,7 @@ export default function App() {
         </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#2e2874]/10 bg-[#f5f5fb] px-[max(5vw,18px)] py-12 text-[#524e7e]">
+      <footer className="border-t border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] py-14 text-[#4f4b74]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <img src="/img/logo.png" alt="SimplyCura" className="h-12 w-auto" />

@@ -42,15 +42,15 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
         >
           {product.has3d && (
             <div className="mb-4 flex justify-center">
-              <div className="inline-flex rounded-full bg-white p-1 shadow-[0_4px_12px_rgba(46,40,116,0.08)]">
+              <div className="inline-flex rounded-[3px] border border-[#0e0b2b]/14 bg-white p-1 shadow-[0_4px_12px_rgba(14,11,43,0.06)]">
                 <button
                   type="button"
                   aria-pressed={mode === '3d'}
                   onClick={() => setMode('3d')}
-                  className={`min-h-[38px] rounded-full px-5 text-[14px] font-medium whitespace-nowrap transition ${
+                  className={`min-h-[38px] rounded-[2px] px-5 text-[14px] font-medium whitespace-nowrap transition ${
                     mode === '3d'
-                      ? 'bg-[#2e2874] text-white'
-                      : 'text-[#5b5788] hover:text-[#1a1550]'
+                      ? 'bg-[#0e0b2b] text-white'
+                      : 'text-[#4f4b74] hover:text-[#0e0b2b]'
                   }`}
                 >
                   3D Interactive
@@ -59,10 +59,10 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
                   type="button"
                   aria-pressed={mode === 'photos'}
                   onClick={() => setMode('photos')}
-                  className={`min-h-[38px] rounded-full px-5 text-[14px] font-medium whitespace-nowrap transition ${
+                  className={`min-h-[38px] rounded-[2px] px-5 text-[14px] font-medium whitespace-nowrap transition ${
                     mode === 'photos'
-                      ? 'bg-[#2e2874] text-white'
-                      : 'text-[#5b5788] hover:text-[#1a1550]'
+                      ? 'bg-[#0e0b2b] text-white'
+                      : 'text-[#4f4b74] hover:text-[#0e0b2b]'
                   }`}
                 >
                   Photos
@@ -158,10 +158,10 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
                 type="button"
                 aria-pressed={p.id === product.id}
                 onClick={() => onNavigate(p.id)}
-                className={`flex min-h-[52px] flex-col items-center gap-1.5 rounded-lg border-2 bg-[#f3f2fb] px-1.5 py-2.5 text-[13px] leading-tight text-[#1a1550] transition sm:text-[14px] ${
+                className={`flex min-h-[52px] flex-col items-center gap-1.5 rounded-[3px] border bg-[#f4f4f9] px-1.5 py-2.5 text-[13px] leading-tight text-[#0e0b2b] transition sm:text-[14px] ${
                   p.id === product.id
-                    ? 'border-[#2e2874]'
-                    : 'border-transparent hover:bg-[#e8e6f7]'
+                    ? 'border-[#0e0b2b] bg-white shadow-[0_4px_12px_rgba(14,11,43,0.08)]'
+                    : 'border-transparent hover:border-[#0e0b2b]/25 hover:bg-white'
                 }`}
               >
                 <img
@@ -198,7 +198,7 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
           <button
             type="button"
             onClick={() => onAddToCart(product.id, qty)}
-            className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center rounded-md bg-[#fdb913] px-6 font-medium whitespace-nowrap text-[#1a1550] shadow-[0_8px_20px_rgba(140,96,0,0.22)] transition hover:bg-[#ffcb4a]"
+            className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center rounded-[3px] bg-[#fdb913] px-6 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] shadow-[0_10px_22px_rgba(118,82,0,0.2)] transition hover:bg-[#ffca45]"
           >
             Add to cart
           </button>

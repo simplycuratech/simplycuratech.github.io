@@ -20,18 +20,18 @@ export function ProductCard({ product, compact = false, onSelect }: ProductCardP
     >
       <SpotlightCard
         theme="light"
-        spotlightColor="#5a50d6"
-        intensity={0.28}
-        borderGlow={0.55}
+        spotlightColor="#2e2874"
+        intensity={0.18}
+        borderGlow={0.65}
         spotlightSize={260}
-        className={`h-full rounded-xl transition-transform duration-200 group-hover:-translate-y-0.5 ${
+        className={`h-full rounded-[3px] border border-[#0e0b2b]/10 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-[#0e0b2b]/30 ${
           compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
         }`}
         style={
           {
-            '--spotlight-card-surface': '#f1f0fa',
-            '--spotlight-card-border': 'rgba(46, 40, 116, 0.1)',
-            '--spotlight-card-shadow': '0 1px 2px rgba(26, 21, 80, 0.04)',
+            '--spotlight-card-surface': '#f4f4f9',
+            '--spotlight-card-border': 'rgba(14, 11, 43, 0.1)',
+            '--spotlight-card-shadow': '0 2px 6px rgba(14, 11, 43, 0.04)',
           } as CSSProperties
         }
       >

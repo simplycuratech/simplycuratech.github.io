@@ -200,8 +200,8 @@ export function FloatingNavbar({
       <div
         className={`w-full border-b transition-colors duration-200 ${
           scrolled || openMenu || mobileOpen
-            ? 'border-[#2e2874]/12 bg-white/95 shadow-[0_8px_28px_rgba(46,40,116,0.08)] backdrop-blur-xl'
-            : 'border-[#2e2874]/8 bg-white/90 backdrop-blur-md'
+            ? 'border-[#0e0b2b]/14 bg-white/96 shadow-[0_10px_28px_rgba(14,11,43,0.08)] backdrop-blur-xl'
+            : 'border-[#0e0b2b]/10 bg-white/95 backdrop-blur-md'
         }`}
       >
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-[max(5vw,18px)] py-2">
@@ -212,7 +212,7 @@ export function FloatingNavbar({
               handleLink('home');
             }}
             aria-label="SimplyCura home"
-            className="shrink-0 rounded-md py-1"
+            className="shrink-0 rounded-[2px] py-1"
           >
             <img
               src="/img/logo.png"
@@ -223,10 +223,10 @@ export function FloatingNavbar({
             />
           </a>
 
-          {/* Desktop glassmorphic floating pill nav */}
+          {/* Desktop sharp architectural nav bar */}
           <nav
             aria-label="Main"
-            className="hidden items-center gap-0.5 rounded-full border border-[#2e2874]/10 bg-[#f5f5fb] p-1 lg:flex"
+            className="hidden items-center gap-0.5 rounded-[3px] border border-[#0e0b2b]/12 bg-[#f4f4f9] p-1 lg:flex"
           >
             {NAV_GROUPS.map((group) => {
               const isHighlighted = highlighted === group.id;
@@ -248,15 +248,15 @@ export function FloatingNavbar({
                   onFocus={() => setHovered(group.id)}
                   onBlur={() => setHovered(null)}
                   onClick={() => handleLink(group.id)}
-                  className={`relative isolate flex min-h-[40px] items-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap transition-colors duration-200 ${
-                    isHighlighted ? 'text-white' : 'text-[#2e2874]'
+                  className={`relative isolate flex min-h-[38px] items-center rounded-[2px] px-4 text-[14px] font-medium whitespace-nowrap transition-colors duration-200 ${
+                    isHighlighted ? 'text-white' : 'text-[#0e0b2b]'
                   }`}
                 >
                   {isHighlighted && (
                     <motion.span
                       layoutId={`nav-pill-${pillId}`}
                       transition={reduceMotion ? { duration: 0 } : SPRING}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#2e2874] shadow-[0_4px_12px_rgba(46,40,116,0.2)]"
+                      className="absolute inset-0 -z-10 rounded-[2px] bg-[#0e0b2b] shadow-[0_4px_12px_rgba(14,11,43,0.18)]"
                     />
                   )}
                   {group.label}
@@ -271,11 +271,11 @@ export function FloatingNavbar({
               type="button"
               onClick={onOpenCart}
               aria-label={`Open cart, ${cartCount} items`}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#2e2874]/14 bg-[#f5f5fb] px-3.5 text-[15px] font-medium whitespace-nowrap text-[#1a1550] transition hover:bg-[#e9e9f6] sm:px-4"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-[3px] border border-[#0e0b2b]/16 bg-white px-3.5 text-[14px] font-medium whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b] hover:bg-[#f4f4f9] sm:px-4"
             >
-              <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" className="text-[#2e2874]" />
+              <ShoppingBag size={16} strokeWidth={2} aria-hidden="true" className="text-[#2e2874]" />
               <span className="hidden sm:inline">Cart</span>
-              <span className="sc-num inline-flex min-w-[22px] items-center justify-center rounded-full bg-[#fdb913] px-1.5 text-[13px] font-semibold leading-[22px] text-[#1a1550]">
+              <span className="sc-num inline-flex min-w-[22px] items-center justify-center rounded-[2px] bg-[#fdb913] px-1.5 text-[12px] font-bold leading-[22px] text-[#0e0b2b]">
                 {cartCount}
               </span>
             </button>
@@ -288,7 +288,7 @@ export function FloatingNavbar({
                 setMobileOpen((prev) => !prev);
                 setMobileExpanded(null);
               }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#2e2874]/14 bg-[#f5f5fb] px-3.5 text-[15px] font-medium whitespace-nowrap text-[#1a1550] transition hover:bg-[#e9e9f6] lg:hidden"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[3px] border border-[#0e0b2b]/16 bg-white px-3.5 text-[14px] font-medium whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b] hover:bg-[#f4f4f9] lg:hidden"
             >
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
               <span>Menu</span>
@@ -325,7 +325,7 @@ export function FloatingNavbar({
                           e.preventDefault();
                           handleLink(p.id);
                         }}
-                        className="group rounded-xl border border-[#2e2874]/8 bg-[#f6f7fc] p-2.5 text-center text-[14px] font-medium text-[#1a1550] transition hover:border-[#2e2874]/25 hover:bg-[#eef0fa]"
+                        className="group rounded-[3px] border border-[#0e0b2b]/10 bg-[#f4f4f9] p-2.5 text-center text-[14px] font-medium text-[#0e0b2b] transition hover:border-[#0e0b2b]/40 hover:bg-white"
                       >
                         <img
                           src={`/img/${p.images[0]}.webp`}
@@ -405,7 +405,7 @@ export function FloatingNavbar({
                                     e.preventDefault();
                                     handleLink(p.id);
                                   }}
-                                  className="rounded-lg bg-[#f5f6fc] p-2 text-center text-[12px] font-medium text-[#1a1550]"
+                                  className="rounded-[3px] bg-[#f4f4f9] p-2 text-center text-[12px] font-medium text-[#0e0b2b]"
                                 >
                                   <img
                                     src={`/img/${p.images[0]}.webp`}

@@ -52,10 +52,10 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
                 type="button"
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                className={`min-h-[44px] rounded-md px-5 font-medium whitespace-nowrap transition ${
+                className={`min-h-[42px] rounded-[2px] border px-5 text-[14px] font-medium whitespace-nowrap transition ${
                   filter === f
-                    ? 'bg-[#2e2874] text-white'
-                    : 'bg-[#ecebf8] text-[#1a1550] hover:bg-[#dedcf4]'
+                    ? 'border-[#0e0b2b] bg-[#0e0b2b] text-white'
+                    : 'border-[#0e0b2b]/14 bg-[#f4f4f9] text-[#0e0b2b] hover:border-[#0e0b2b]/45 hover:bg-white'
                 }`}
               >
                 {f}
@@ -108,14 +108,14 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
                   <button
                     type="button"
                     onClick={() => setFinderAnswers((prev) => [...prev, 1])}
-                    className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+                    className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-8 text-[15px] font-medium whitespace-nowrap text-white transition hover:bg-[#2e2874]"
                   >
                     {finderAnswers.length === 0 ? 'An adult' : 'Yes, often'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFinderAnswers((prev) => [...prev, 0])}
-                    className="inline-flex min-h-[52px] items-center justify-center rounded-md border border-[#2e2874]/20 bg-white px-8 font-medium whitespace-nowrap text-[#1a1550] transition hover:bg-[#eef0fa]"
+                    className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] border border-[#0e0b2b]/18 bg-white px-8 text-[15px] font-medium whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b]"
                   >
                     {finderAnswers.length === 0 ? 'A child' : 'No, one place'}
                   </button>
@@ -143,7 +143,7 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
                   <button
                     type="button"
                     onClick={() => setFinderAnswers([])}
-                    className="inline-flex min-h-[52px] items-center justify-center rounded-md border border-[#2e2874]/20 bg-white px-8 font-medium whitespace-nowrap text-[#1a1550] transition hover:bg-[#eef0fa]"
+                    className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] border border-[#0e0b2b]/18 bg-white px-8 text-[15px] font-medium whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b]"
                   >
                     Start again
                   </button>
@@ -181,9 +181,9 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
         </div>
       </section>
 
-      <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">
+      <section className="sc-dark-focus bg-[#0e0b2b] px-[max(5vw,18px)] py-[clamp(52px,7vw,92px)] text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-7">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
             Why does sitting matter?
           </h2>
           <a
@@ -192,7 +192,7 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
               e.preventDefault();
               onNavigate('science');
             }}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium text-white transition hover:bg-[#3f37a0]"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#fdb913] px-8 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
           >
             Science of Sitting
           </a>

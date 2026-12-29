@@ -78,7 +78,7 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
                   e.preventDefault();
                   onNavigate(hash);
                 }}
-                className="inline-flex min-h-[50px] items-center justify-center rounded-md border border-[#2e2874]/15 bg-[#eef0fa] px-7 font-medium whitespace-nowrap text-[#2e2874] transition hover:bg-[#2e2874] hover:text-white"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-[3px] border border-[#0e0b2b]/16 bg-white px-7 text-[14px] font-medium whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b] hover:bg-[#0e0b2b] hover:text-white"
               >
                 {label}
               </a>
@@ -299,9 +299,9 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
       </section>
 
       {/* Waitlist (preview only) */}
-      <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">
+      <section className="sc-dark-focus bg-[#0e0b2b] px-[max(5vw,18px)] py-[clamp(52px,7vw,92px)] text-white">
         <div className="mx-auto max-w-[1240px]">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
             Be first to know.
           </h2>
           <form
@@ -333,13 +333,13 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
               aria-label="Your email"
               aria-invalid={Boolean(waitError)}
               aria-describedby={waitError ? 'waitlist-feedback' : undefined}
-              className={`min-h-[52px] flex-[1_1_220px] rounded-md border bg-white px-4 text-[#1a1550] placeholder:text-[#5b5788] ${
-                waitError ? 'border-[#2e2874] ring-2 ring-[#2e2874]/30' : 'border-[#1a1550]/25'
+              className={`min-h-[50px] flex-[1_1_220px] rounded-[3px] border bg-white px-4 text-[#0e0b2b] placeholder:text-[#4f4b74] ${
+                waitError ? 'border-[#fdb913] ring-2 ring-[#fdb913]/50' : 'border-white/20'
               }`}
             />
             <button
               type="submit"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-7 font-medium whitespace-nowrap text-white shadow-[0_8px_20px_rgba(140,96,0,0.22)] transition hover:bg-[#3f37a0]"
+              className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] bg-[#fdb913] px-7 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
             >
               Tell me first
             </button>
@@ -347,8 +347,8 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
           <p
             id="waitlist-feedback"
             role={waitError ? 'alert' : 'status'}
-            className={`mt-3 min-h-[1.5em] text-[15px] ${
-              waitError ? 'font-semibold text-[#1a1550]' : 'text-[#1a1550]'
+            className={`mt-3 min-h-[1.5em] text-[14px] ${
+              waitError ? 'font-semibold text-[#fdb913]' : 'text-white/80'
             }`}
           >
             {waitError || waitMsg}

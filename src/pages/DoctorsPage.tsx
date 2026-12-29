@@ -86,9 +86,9 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
                 <p className="text-[16px] text-[#2d295c]">{item.body}</p>
                 <a
                   href={item.href}
-                  className="inline-block py-2.5 text-[15px] font-medium text-[#2e2874] underline underline-offset-4 hover:text-[#3f37a0]"
+                  className="mt-3 inline-flex min-h-[34px] items-center rounded-[2px] border border-[#0e0b2b]/14 bg-white px-3 text-[13px] font-medium text-[#2e2874] no-underline transition hover:border-[#0e0b2b]"
                 >
-                  Based on {item.src} advice
+                  {item.src} guidance
                 </a>
               </div>
             ))}
@@ -108,10 +108,10 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
                 type="button"
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                className={`min-h-[44px] rounded-md px-5 font-medium whitespace-nowrap transition ${
+                className={`min-h-[42px] rounded-[2px] border px-5 text-[14px] font-medium whitespace-nowrap transition ${
                   filter === f
-                    ? 'bg-[#2e2874] text-white'
-                    : 'bg-[#ecebf8] text-[#1a1550] hover:bg-[#dedcf4]'
+                    ? 'border-[#0e0b2b] bg-[#0e0b2b] text-white'
+                    : 'border-[#0e0b2b]/14 bg-[#f4f4f9] text-[#0e0b2b] hover:border-[#0e0b2b]/45 hover:bg-white'
                 }`}
               >
                 {f}
@@ -177,16 +177,19 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
           </div>
           <p className="mt-8 text-[15px] text-[#524e7e]">
             Source:{' '}
-            <a className="font-medium text-[#2e2874] underline underline-offset-4 hover:text-[#3f37a0]" href="https://www.nhs.uk/conditions/back-pain/">
+            <a
+              className="ml-1 inline-flex items-center rounded-[2px] border border-[#0e0b2b]/14 bg-white px-2.5 py-0.5 font-medium text-[#2e2874] no-underline transition hover:border-[#0e0b2b]"
+              href="https://www.nhs.uk/conditions/back-pain/"
+            >
               NHS
             </a>
           </p>
         </div>
       </section>
 
-      <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">
+      <section className="sc-dark-focus bg-[#0e0b2b] px-[max(5vw,18px)] py-[clamp(52px,7vw,92px)] text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-7">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
             Are you a doctor or physio?
           </h2>
           <a
@@ -195,7 +198,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
               e.preventDefault();
               onNavigate('help');
             }}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#fdb913] px-8 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
           >
             Talk to us
           </a>

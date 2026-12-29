@@ -41,7 +41,7 @@ export function SciencePage({ onNavigate }: SciencePageProps) {
                 e.preventDefault();
                 onNavigate('check');
               }}
-              className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium whitespace-nowrap text-white shadow-[0_8px_22px_rgba(46,40,116,0.16)] transition hover:bg-[#3f37a0]"
+              className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-8 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_22px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874]"
             >
               Check how you sit
             </a>
@@ -264,24 +264,34 @@ export function SciencePage({ onNavigate }: SciencePageProps) {
         </div>
       </section>
 
-      {/* Sources */}
-      <section className="bg-white px-[max(5vw,18px)] py-12 text-[#1a1550]">
+      {/* Sources — clean pill/edge chips, zero noisy underlines */}
+      <section className="bg-white px-[max(5vw,18px)] py-12 text-[#0e0b2b]">
         <div className="mx-auto max-w-[1240px]">
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
-            <span>Sources:</span>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://www.who.int/news-room/fact-sheets/detail/low-back-pain">WHO</a>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11728104">India workers review, 2024</a>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://pubmed.ncbi.nlm.nih.gov/40111906/">Office workers review, 2025</a>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://pubmed.ncbi.nlm.nih.gov/25393825/">Neck load model, 2014</a>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8091075">Six-month trial</a>
-            <a className="underline underline-offset-4 hover:text-[#2e2874]" href="https://osha.gov/etools/computer-workstations/positions">OSHA sitting guide</a>
-          </p>
+          <div className="flex flex-wrap items-center gap-2.5 text-[14px]">
+            <span className="mr-1 font-semibold text-[#0e0b2b]">Sources</span>
+            {[
+              ['https://www.who.int/news-room/fact-sheets/detail/low-back-pain', 'WHO'],
+              ['https://pmc.ncbi.nlm.nih.gov/articles/PMC11728104', 'India workers review, 2024'],
+              ['https://pubmed.ncbi.nlm.nih.gov/40111906/', 'Office workers review, 2025'],
+              ['https://pubmed.ncbi.nlm.nih.gov/25393825/', 'Neck load model, 2014'],
+              ['https://pmc.ncbi.nlm.nih.gov/articles/PMC8091075', 'Six-month trial'],
+              ['https://osha.gov/etools/computer-workstations/positions', 'OSHA sitting guide'],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="inline-flex min-h-[34px] items-center rounded-[2px] border border-[#0e0b2b]/14 bg-[#f4f4f9] px-3 font-medium text-[#2e2874] no-underline transition hover:border-[#0e0b2b] hover:bg-white"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">
+      <section className="sc-dark-focus bg-[#0e0b2b] px-[max(5vw,18px)] py-[clamp(52px,7vw,92px)] text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-7">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
             Start with your seat.
           </h2>
           <a
@@ -290,7 +300,7 @@ export function SciencePage({ onNavigate }: SciencePageProps) {
               e.preventDefault();
               onNavigate('posture');
             }}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#fdb913] px-8 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
           >
             See the range
           </a>

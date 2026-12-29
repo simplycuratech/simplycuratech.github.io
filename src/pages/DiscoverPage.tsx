@@ -42,7 +42,7 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
                   onNavigate(tile.hash);
                 }}
                 style={{ background: tile.bg, color: tile.ink }}
-                className="flex min-h-[160px] flex-col justify-between rounded-xl p-5 text-[23px] font-medium leading-[1.1] no-underline transition hover:-translate-y-0.5 sm:min-h-[220px] sm:p-6 sm:text-[28px]"
+                className="flex min-h-[160px] flex-col justify-between rounded-[3px] p-5 text-[23px] font-semibold leading-[1.08] tracking-[-0.02em] no-underline transition hover:-translate-y-0.5 sm:min-h-[220px] sm:p-6 sm:text-[28px]"
               >
                 <span>{tile.title}</span>
                 <span className="text-[15px] font-normal sm:text-[16px]">{tile.sub}</span>
@@ -87,7 +87,7 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
             </p>
             <a
               href="https://www.instagram.com/simplycura/"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium whitespace-nowrap text-white shadow-[0_8px_22px_rgba(46,40,116,0.16)] transition hover:bg-[#3f37a0]"
+              className="inline-flex min-h-[50px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-8 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_22px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874]"
             >
               Open Instagram
             </a>
@@ -198,9 +198,9 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
         </div>
       </section>
 
-      <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">
+      <section className="sc-dark-focus bg-[#0e0b2b] px-[max(5vw,18px)] py-[clamp(52px,7vw,92px)] text-white">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-7">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
             Want to be a dealer?
           </h2>
           <a
@@ -209,7 +209,7 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
               e.preventDefault();
               onNavigate('help');
             }}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-8 font-medium text-white transition hover:bg-[#3f37a0]"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#fdb913] px-8 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
           >
             Talk to us
           </a>

@@ -72,7 +72,7 @@ export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: 
                 ref={closeBtnRef}
                 type="button"
                 onClick={handleClose}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#f5f5fb] px-4 whitespace-nowrap text-[#1a1550] transition hover:bg-[#e5e4f5]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-[#0e0b2b]/14 bg-[#f4f4f9] px-4 whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b] hover:bg-white"
               >
                 <X size={16} aria-hidden="true" />
                 Close
@@ -126,7 +126,7 @@ export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: 
                 </div>
               ) : (
                 <div className="my-10 flex flex-col items-center rounded-2xl bg-[#f5f5fb] px-6 py-10 text-center">
-                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-white text-[#2e2874] shadow-[0_6px_16px_rgba(46,40,116,0.08)]">
+                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-[3px] border border-[#0e0b2b]/10 bg-white text-[#0e0b2b]">
                     <ShoppingBag size={24} aria-hidden="true" />
                   </span>
                   <p className="text-[19px] font-semibold text-[#1a1550]">Your cart is empty</p>
@@ -137,7 +137,7 @@ export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: 
                     <button
                       type="button"
                       onClick={onBrowseSeats}
-                      className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2e2874] px-6 text-[15px] font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+                      className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-6 text-[14px] font-medium whitespace-nowrap text-white transition hover:bg-[#2e2874]"
                     >
                       Browse seats
                     </button>
@@ -170,7 +170,7 @@ export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: 
                   onClick={() =>
                     setPayMsg('Checkout opens once prices and payments are set up.')
                   }
-                  className="inline-flex min-h-[52px] w-full items-center justify-center rounded-md bg-[#fdb913] px-6 font-medium whitespace-nowrap text-[#1a1550] shadow-[0_8px_20px_rgba(140,96,0,0.2)] transition hover:bg-[#ffcb4a]"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[3px] bg-[#fdb913] px-6 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] shadow-[0_8px_20px_rgba(118,82,0,0.2)] transition hover:bg-[#ffca45]"
                 >
                   Checkout
                 </button>
@@ -240,7 +240,7 @@ export function BlogDialog({ blogIndex, onClose }: BlogDialogProps) {
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#f5f5fb] px-4 whitespace-nowrap text-[#1a1550] transition hover:bg-[#e5e4f5]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-[#0e0b2b]/14 bg-[#f4f4f9] px-4 whitespace-nowrap text-[#0e0b2b] transition hover:border-[#0e0b2b] hover:bg-white"
               >
                 <X size={16} aria-hidden="true" />
                 Close
