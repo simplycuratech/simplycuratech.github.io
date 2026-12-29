@@ -20,7 +20,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
   const shownStories = STORIES.filter((s) => filter === 'All' || s.tag === filter);
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="sc-hero-surface border-b border-[#2e2874]/10 px-[max(5vw,18px)] py-[clamp(48px,7vw,96px)] text-[#1a1550]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-8 lg:grid-cols-2">
           <div>
@@ -120,15 +120,30 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
           </div>
 
           <div className="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shownStories.map((s) => (
-              <figure
-                key={s.author}
-                className="m-0 flex flex-col justify-between gap-5 rounded-xl bg-[#f1f0fa] p-6 text-[18px] leading-[1.42]"
-              >
-                <p>“{s.quote}”</p>
-                <figcaption className="text-[15px] text-[#5b5788]">{s.author}</figcaption>
-              </figure>
-            ))}
+            {shownStories.length > 0 ? (
+              shownStories.map((s) => (
+                <figure
+                  key={s.author}
+                  className="m-0 flex flex-col justify-between gap-5 rounded-xl bg-[#f1f0fa] p-6 text-[18px] leading-[1.42]"
+                >
+                  <p>“{s.quote}”</p>
+                  <figcaption className="text-[15px] text-[#5b5788]">{s.author}</figcaption>
+                </figure>
+              ))
+            ) : (
+              <div className="col-span-full rounded-xl bg-[#f5f5fb] px-6 py-10 text-center">
+                <p className="text-[17px] font-medium text-[#1a1550]">
+                  No stories in &ldquo;{filter}&rdquo; yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilter('All')}
+                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#2e2874] px-6 font-medium whitespace-nowrap text-white"
+                >
+                  Show all stories
+                </button>
+              </div>
+            )}
           </div>
           <small className="text-[14px] text-[#5b5788]">
             Customer words from the SimplyCura Posture Health Guide. Results vary from person to

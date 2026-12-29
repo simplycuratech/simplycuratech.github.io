@@ -13,6 +13,7 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
   const [pedalAngle, setPedalAngle] = useState(0);
   const [email, setEmail] = useState('');
   const [waitMsg, setWaitMsg] = useState('');
+  const [waitError, setWaitError] = useState('');
   const remainingRef = useRef(0);
   const rafRef = useRef<number | null>(null);
 
@@ -48,7 +49,7 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
   };
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="sc-hero-surface border-b border-[#2e2874]/10 px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
         <div className="mx-auto max-w-[1240px]">
           <BlurText
@@ -127,6 +128,7 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
               value={lean}
               onChange={(e) => setLean(Number(e.target.value))}
               aria-label="Slouch amount"
+              aria-valuetext={`Posture score ${score} — ${slouchBad ? 'Slouching detected' : 'Posture aligned'}`}
             />
             <div className="flex justify-between text-[15px] text-[#524e7e]">
               <span>Sitting well</span>
@@ -303,32 +305,53 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
             Be first to know.
           </h2>
           <form
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
+              const trimmed = email.trim();
+              if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                setWaitMsg('');
+                setWaitError('Enter a valid email address (for example, name@example.com).');
+                return;
+              }
+              setWaitError('');
               setWaitMsg(
-                'Preview only. Your email was not saved. The list opens with the live site.'
+                'Preview only: your email was not saved. Early access opens with the live store.'
               );
             }}
             className="mt-6 flex max-w-[480px] flex-wrap gap-2.5"
           >
             <input
               type="email"
-              required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (waitError) setWaitError('');
+                if (waitMsg) setWaitMsg('');
+              }}
               placeholder="Your email"
               aria-label="Your email"
-              className="min-h-[52px] flex-[1_1_220px] rounded-md border border-[#1a1550]/25 bg-white px-4 text-[#1a1550] placeholder:text-[#5b5788]"
+              aria-invalid={Boolean(waitError)}
+              aria-describedby={waitError ? 'waitlist-feedback' : undefined}
+              className={`min-h-[52px] flex-[1_1_220px] rounded-md border bg-white px-4 text-[#1a1550] placeholder:text-[#5b5788] ${
+                waitError ? 'border-[#2e2874] ring-2 ring-[#2e2874]/30' : 'border-[#1a1550]/25'
+              }`}
             />
             <button
               type="submit"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-7 font-medium text-white transition hover:bg-[#3f37a0]"
+              className="inline-flex min-h-[52px] items-center justify-center rounded-md bg-[#2e2874] px-7 font-medium whitespace-nowrap text-white shadow-[0_8px_20px_rgba(140,96,0,0.22)] transition hover:bg-[#3f37a0]"
             >
               Tell me first
             </button>
           </form>
-          <p role="status" className="mt-3 min-h-[1.5em] text-[15px] text-[#1a1550]">
-            {waitMsg}
+          <p
+            id="waitlist-feedback"
+            role={waitError ? 'alert' : 'status'}
+            className={`mt-3 min-h-[1.5em] text-[15px] ${
+              waitError ? 'font-semibold text-[#1a1550]' : 'text-[#1a1550]'
+            }`}
+          >
+            {waitError || waitMsg}
           </p>
         </div>
       </section>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { ShoppingBag, X } from 'lucide-react';
 import { BLOGS, formatINR, PRODUCTS } from '@/data/siteData';
 
 interface CartDialogProps {
@@ -8,25 +8,38 @@ interface CartDialogProps {
   cart: Record<string, number>;
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
+  onBrowseSeats?: () => void;
 }
 
-export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps) {
+export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: CartDialogProps) {
   const [payMsg, setPayMsg] = useState('');
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
   const items = PRODUCTS.filter((p) => (cart[p.id] || 0) > 0);
   const hasUnpriced = items.some((p) => !p.price);
   const subtotal = items.reduce((sum, p) => sum + (p.price ?? 0) * (cart[p.id] || 0), 0);
 
+  const handleClose = () => {
+    setPayMsg('');
+    onClose();
+  };
+
   useEffect(() => {
-    if (!open) {
-      setPayMsg('');
-      return;
-    }
+    if (!open) return;
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        setPayMsg('');
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      lastFocusedRef.current?.focus();
+    };
   }, [open, onClose]);
 
   return (
@@ -43,7 +56,7 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            onClick={onClose}
+            onClick={handleClose}
             className="absolute inset-0 bg-[#2e2874]/35 backdrop-blur-xs"
           />
           <motion.div
@@ -56,8 +69,9 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
             <div className="flex items-center justify-between">
               <h3 className="text-[21px] font-medium">Your cart</h3>
               <button
+                ref={closeBtnRef}
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#f5f5fb] px-4 whitespace-nowrap text-[#1a1550] transition hover:bg-[#e5e4f5]"
               >
                 <X size={16} aria-hidden="true" />
@@ -111,7 +125,24 @@ export function CartDialog({ open, cart, onClose, onUpdateQty }: CartDialogProps
                   ))}
                 </div>
               ) : (
-                <p className="my-7 text-[#5b5788]">Your cart is empty.</p>
+                <div className="my-10 flex flex-col items-center rounded-2xl bg-[#f5f5fb] px-6 py-10 text-center">
+                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-white text-[#2e2874] shadow-[0_6px_16px_rgba(46,40,116,0.08)]">
+                    <ShoppingBag size={24} aria-hidden="true" />
+                  </span>
+                  <p className="text-[19px] font-semibold text-[#1a1550]">Your cart is empty</p>
+                  <p className="mt-1.5 max-w-[26ch] text-[15px] text-[#524e7e]">
+                    Pick an adult or kids posture seat to compare models and calculate your total.
+                  </p>
+                  {onBrowseSeats && (
+                    <button
+                      type="button"
+                      onClick={onBrowseSeats}
+                      className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2e2874] px-6 text-[15px] font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+                    >
+                      Browse seats
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -162,15 +193,22 @@ interface BlogDialogProps {
 
 export function BlogDialog({ blogIndex, onClose }: BlogDialogProps) {
   const reduceMotion = useReducedMotion() ?? false;
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
   const article = blogIndex !== null ? BLOGS[blogIndex] : null;
 
   useEffect(() => {
     if (!article) return;
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      lastFocusedRef.current?.focus();
+    };
   }, [article, onClose]);
 
   return (
@@ -199,6 +237,7 @@ export function BlogDialog({ blogIndex, onClose }: BlogDialogProps) {
             <div className="flex items-center justify-between">
               <h3 className="text-[21px] font-medium">Blog</h3>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#f5f5fb] px-4 whitespace-nowrap text-[#1a1550] transition hover:bg-[#e5e4f5]"

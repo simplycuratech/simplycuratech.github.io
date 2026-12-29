@@ -29,7 +29,7 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
       : undefined;
 
   return (
-    <main className="bg-white text-[#1a1550]">
+    <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
       <section className="px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)]">
         <div className="mx-auto max-w-[1240px]">
           <BlurText
@@ -64,9 +64,24 @@ export function PosturePage({ onNavigate }: PosturePageProps) {
           </div>
 
           <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} compact onSelect={(id) => onNavigate(id)} />
-            ))}
+            {filtered.length > 0 ? (
+              filtered.map((p) => (
+                <ProductCard key={p.id} product={p} compact onSelect={(id) => onNavigate(id)} />
+              ))
+            ) : (
+              <div className="col-span-full rounded-2xl bg-[#f5f5fb] px-6 py-12 text-center">
+                <p className="text-[19px] font-semibold text-[#1a1550]">
+                  No seats match &ldquo;{filter}&rdquo;
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilter('All')}
+                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#2e2874] px-6 font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+                >
+                  Show all seats
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>

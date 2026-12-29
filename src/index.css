@@ -79,6 +79,56 @@ output,
   outline-offset: 3px;
 }
 
+/* Keyboard skip link — invisible until focused */
+.sc-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 8px;
+  background: var(--blue);
+  color: #ffffff;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-indigo-md);
+  transition: transform 0.16s ease-out;
+}
+.sc-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--yel);
+  outline-offset: 2px;
+}
+
+/* Subtle tactile press feedback for interactive buttons */
+button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+/* Calm layout-steady loading placeholder */
+@keyframes sc-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -180% 0;
+  }
+}
+.sc-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 245, 251, 1) 0%,
+    rgba(232, 232, 246, 0.9) 35%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(232, 232, 246, 0.9) 65%,
+    rgba(245, 245, 251, 1) 100%
+  );
+  background-size: 220% 100%;
+  animation: sc-shimmer 1.8s ease-in-out infinite;
+}
+
 /* Hanging quotation marks outside the left text edge */
 .sc-quote {
   position: relative;

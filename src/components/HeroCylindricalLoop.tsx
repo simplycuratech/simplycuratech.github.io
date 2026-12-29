@@ -148,6 +148,16 @@ export function HeroCylindricalLoop({
         role="region"
         aria-roledescription="carousel"
         aria-label="SimplyCura product variants rotating in 3D"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepBy(1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepBy(-1);
+          }
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -199,7 +209,10 @@ export function HeroCylindricalLoop({
                   src={`/img/${product.images[0]}.webp`}
                   alt={`${product.name} (${product.skuLabel})`}
                   draggable={false}
-                  className={`pointer-events-none h-full w-full object-contain transition-filter duration-200 ${
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding={i === 0 ? 'sync' : 'async'}
+                  className={`pointer-events-none h-full w-full object-contain transition-opacity duration-200 ${
                     isFront ? 'drop-shadow-[0_18px_28px_rgba(46,40,116,0.18)]' : 'drop-shadow-[0_8px_14px_rgba(46,40,116,0.1)]'
                   }`}
                 />
@@ -237,7 +250,7 @@ export function HeroCylindricalLoop({
             type="button"
             onClick={() => stepBy(-1)}
             aria-label="Previous product"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2e2874]/12 bg-[#f5f5fb] text-[#2e2874] transition hover:bg-[#ececf6]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2e2874]/12 bg-[#f5f5fb] text-[#2e2874] transition hover:bg-[#ececf6]"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
@@ -245,14 +258,14 @@ export function HeroCylindricalLoop({
             type="button"
             onClick={() => stepBy(1)}
             aria-label="Next product"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2e2874]/12 bg-[#f5f5fb] text-[#2e2874] transition hover:bg-[#ececf6]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2e2874]/12 bg-[#f5f5fb] text-[#2e2874] transition hover:bg-[#ececf6]"
           >
             <ChevronRight size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onAddToCart(active.id, 1)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#fdb913] px-3.5 text-[13px] font-semibold whitespace-nowrap text-[#1a1550] shadow-[0_6px_14px_rgba(140,96,0,0.2)] transition hover:bg-[#ffcb4a]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#fdb913] px-4 text-[13px] font-semibold whitespace-nowrap text-[#1a1550] shadow-[0_6px_14px_rgba(140,96,0,0.2)] transition hover:bg-[#ffcb4a]"
           >
             <ShoppingBag size={14} strokeWidth={2.2} aria-hidden="true" />
             Add to cart
@@ -260,7 +273,7 @@ export function HeroCylindricalLoop({
         </div>
       </div>
 
-      {/* Tiny numerical jump indicators */}
+      {/* Numerical jump indicators */}
       <div className="mt-2.5 flex items-center gap-2">
         {items.map((p, i) => {
           const isActive = i === activeIdx;
@@ -269,8 +282,9 @@ export function HeroCylindricalLoop({
               key={p.id}
               type="button"
               aria-pressed={isActive}
+              aria-label={`Show variant ${i + 1}: ${p.name}`}
               onClick={() => jumpTo(i)}
-              className={`sc-num inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-semibold transition ${
+              className={`sc-num inline-flex h-8 min-w-[40px] items-center justify-center rounded-full px-3 text-[12px] font-semibold transition ${
                 isActive
                   ? 'bg-[#2e2874] text-[#fdb913]'
                   : 'bg-[#2e2874]/8 text-[#524e7e] hover:bg-[#2e2874]/16 hover:text-[#2e2874]'

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ProductViewer3D } from '@/components/UltraFlex3D';
 import { formatINR, PRODUCTS, type SeatProduct } from '@/data/siteData';
 
@@ -13,12 +13,6 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
   const [frame, setFrame] = useState(0);
   const [qty, setQty] = useState(1);
   const dragXRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setMode(product.has3d ? '3d' : 'photos');
-    setFrame(0);
-    setQty(1);
-  }, [product.id, product.has3d]);
 
   const count = product.images.length;
   const shiftFrame = (next: number) => setFrame(((next % count) + count) % count);
@@ -36,7 +30,7 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
   );
 
   return (
-    <main className="bg-white text-[#1a1550]">
+    <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
         {/* Sticky visual stage */}
         <div
@@ -125,6 +119,7 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
                     value={frame}
                     onChange={(e) => setFrame(Number(e.target.value))}
                     aria-label="Turn the seat"
+                    aria-valuetext={`View ${frame + 1} of ${count}`}
                   />
                   <p className="text-[14px]">Drag to turn it all the way round</p>
                 </div>

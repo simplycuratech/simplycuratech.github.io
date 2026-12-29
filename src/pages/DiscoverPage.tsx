@@ -12,7 +12,7 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
   const [teamSize, setTeamSize] = useState(50);
 
   return (
-    <main className="bg-white text-[#1a1550]">
+    <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
       <section className="px-[max(5vw,18px)] py-[clamp(56px,8vw,100px)]">
         <div className="mx-auto max-w-[1240px]">
           <BlurText
@@ -135,6 +135,7 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
               value={teamSize}
               onChange={(e) => setTeamSize(Number(e.target.value))}
               aria-label="Team size"
+              aria-valuetext={`${teamSize} people — ${(teamSize * 40).toLocaleString('en-IN')} hours of sitting every week`}
             />
             <div className="flex justify-between text-[15px] text-[#524e7e]">
               <span>{teamSize} people</span>

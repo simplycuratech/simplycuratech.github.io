@@ -297,13 +297,13 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [beat, setBeat] = useState<0 | 1 | 2>(0);
   const beatRef = useRef<0 | 1 | 2>(0);
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
-  const defaultSwatch = CUSHION_SWATCHES[0];
-  const targetFabricColRef = useRef(new THREE.Color(defaultSwatch.cushionHex));
-  const targetPipingColRef = useRef(new THREE.Color(defaultSwatch.pipingHex));
+  const targetFabricColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].cushionHex));
+  const targetPipingColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].pipingHex));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -395,7 +395,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     loadChairGLB()
       .then((src) => {
         if (disposed) return;
-        const cloned = cloneAndWireChair(src, defaultSwatch);
+        const cloned = cloneAndWireChair(src, CUSHION_SWATCHES[0]);
         parts = cloned.parts;
         fabricMats = cloned.fabricMats;
         pipingMats = cloned.pipingMats;
@@ -484,7 +484,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       window.removeEventListener('scroll', readScroll);
       renderer.dispose();
     };
-  }, []);
+  }, [retryTick]);
 
   return (
     <section
@@ -516,15 +516,47 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
           />
         </div>
 
-        {/* Loading state */}
+        {/* Loading state — steady skeleton matching stage layout */}
         {!loaded && !error && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/85 text-sm tracking-wide text-[#2e2874]">
-            Loading Ultra Flex 3D…
+          <div
+            role="status"
+            aria-busy="true"
+            className="sc-skeleton pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm font-medium text-[#2e2874]"
+          >
+            <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#2e2874]/18 border-t-[#2e2874]" />
+            <span>Loading interactive 3D view…</span>
           </div>
         )}
         {error && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/95 text-sm text-[#1a1550]">
-            Could not load 3D model.
+          <div
+            role="alert"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-white/95 px-6 text-center"
+          >
+            <img
+              src="/img/af0.webp"
+              alt="Adult Foldable posture seat"
+              className="h-40 w-auto object-contain"
+            />
+            <div>
+              <p className="text-[17px] font-semibold text-[#1a1550]">
+                Interactive 3D view couldn&rsquo;t load
+              </p>
+              <p className="mt-1 max-w-[36ch] text-[15px] text-[#524e7e]">
+                Check your connection or retry below to inspect the exploded assembly.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                sharedGlbPromise = null;
+                setError(false);
+                setLoaded(false);
+                setRetryTick((n) => n + 1);
+              }}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#2e2874] px-6 font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+            >
+              Retry 3D view
+            </button>
           </div>
         )}
 
@@ -599,17 +631,17 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
 export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [explodeVal, setExplodeVal] = useState(100);
   const defaultSw =
     CUSHION_SWATCHES.find((s) => s.id === initialSwatchId)?.id ?? CUSHION_SWATCHES[0].id;
   const [swatchId, setSwatchId] = useState(defaultSw);
+  const initSwatch = CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0];
+  const initSwatchRef = useRef(initSwatch);
   const targetPRef = useRef(1);
-  const targetFabricColRef = useRef(
-    new THREE.Color((CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0]).cushionHex)
-  );
-  const targetPipingColRef = useRef(
-    new THREE.Color((CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0]).pipingHex)
-  );
+  const targetFabricColRef = useRef(new THREE.Color(initSwatch.cushionHex));
+  const targetPipingColRef = useRef(new THREE.Color(initSwatch.pipingHex));
 
   useEffect(() => {
     targetPRef.current = explodeVal / 100;
@@ -696,18 +728,21 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
     fit();
     window.addEventListener('resize', fit);
 
-    loadChairGLB().then((src) => {
-      if (disposed) return;
-      const initSw = CUSHION_SWATCHES.find((s) => s.id === defaultSw) ?? CUSHION_SWATCHES[0];
-      const cloned = cloneAndWireChair(src, initSw);
-      parts = cloned.parts;
-      fabricMats = cloned.fabricMats;
-      pipingMats = cloned.pipingMats;
-      root.add(cloned.model);
-      applyExplode(parts, currentP);
-      fit();
-      setLoaded(true);
-    });
+    loadChairGLB()
+      .then((src) => {
+        if (disposed) return;
+        const cloned = cloneAndWireChair(src, initSwatchRef.current);
+        parts = cloned.parts;
+        fabricMats = cloned.fabricMats;
+        pipingMats = cloned.pipingMats;
+        root.add(cloned.model);
+        applyExplode(parts, currentP);
+        fit();
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (!disposed) setError(true);
+      });
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
@@ -741,16 +776,48 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
       controls.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [retryTick]);
 
   return (
     <div className="flex flex-1 flex-col">
       {/* Stage keeps a comfortable minimum height */}
       <div className="sc-stage-surface relative min-h-[360px] flex-1 overflow-hidden rounded-xl">
         <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
-        {!loaded && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-[#5b5788]">
-            Loading 3D model…
+        {!loaded && !error && (
+          <div
+            role="status"
+            aria-busy="true"
+            className="sc-skeleton pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm font-medium text-[#2e2874]"
+          >
+            <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#2e2874]/18 border-t-[#2e2874]" />
+            <span>Loading 3D model…</span>
+          </div>
+        )}
+        {error && (
+          <div
+            role="alert"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/95 px-6 text-center"
+          >
+            <img
+              src={initSwatch.refImage}
+              alt="Adult Foldable posture seat"
+              className="h-36 w-auto object-contain"
+            />
+            <p className="text-[16px] font-semibold text-[#1a1550]">
+              3D preview unavailable right now
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                sharedGlbPromise = null;
+                setError(false);
+                setLoaded(false);
+                setRetryTick((n) => n + 1);
+              }}
+              className="inline-flex min-h-[42px] items-center justify-center rounded-md bg-[#2e2874] px-5 text-[14px] font-medium whitespace-nowrap text-white transition hover:bg-[#3f37a0]"
+            >
+              Retry
+            </button>
           </div>
         )}
       </div>
@@ -763,6 +830,7 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
           value={explodeVal}
           onChange={(e) => setExplodeVal(Number(e.target.value))}
           aria-label="Assembly slider from exploded to assembled"
+          aria-valuetext={`${explodeVal}% assembled`}
         />
         <div className="flex justify-between text-[13px] text-[#5b5788]">
           <span>Exploded</span>

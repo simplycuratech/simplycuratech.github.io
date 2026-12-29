@@ -9,7 +9,7 @@ export function HelpPage() {
   );
 
   return (
-    <main className="bg-white text-[#1a1550]">
+    <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
       <section className="px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)]">
         <div className="mx-auto max-w-[1240px]">
           <BlurText

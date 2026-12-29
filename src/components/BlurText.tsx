@@ -239,11 +239,13 @@ const BlurText = ({
 }: BlurTextProps) => {
   const ref = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<Phase>(() => startPhase(trigger));
-  const firstPhase = useRef(phase).current;
+  const [firstPhase] = useState<Phase>(() => startPhase(trigger));
   const [focusWord, setFocusWord] = useState(-1);
   const settledRef = useRef(phase === 'rest');
   const completeRef = useRef(onAnimationComplete);
-  completeRef.current = onAnimationComplete;
+  useEffect(() => {
+    completeRef.current = onAnimationComplete;
+  });
 
   const fx = useMemo(() => buildEffect(effect, direction, blur, distance), [effect, direction, blur, distance]);
 
@@ -296,12 +298,12 @@ const BlurText = ({
   useEffect(() => {
     if (phase !== 'from') return undefined;
     if (trigger === 'load') {
-      setPhase('in');
-      return undefined;
+      const id = requestAnimationFrame(() => setPhase('in'));
+      return () => cancelAnimationFrame(id);
     }
     if (trigger === 'hover' || trigger === 'click') {
-      setPhase('rest');
-      return undefined;
+      const id = requestAnimationFrame(() => setPhase('rest'));
+      return () => cancelAnimationFrame(id);
     }
     const element = ref.current;
     if (!element) return undefined;

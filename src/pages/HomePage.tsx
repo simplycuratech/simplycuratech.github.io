@@ -32,7 +32,7 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
   const t = posture / 100;
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       {/* Hero */}
       <section className="sc-hero-surface relative overflow-hidden border-b border-[#2e2874]/10 text-[#1a1550]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-4 px-[max(5vw,18px)] pt-6 lg:min-h-[min(64svh,560px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-6 lg:pt-4">
@@ -146,6 +146,7 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               value={posture}
               onChange={(e) => setPosture(Number(e.target.value))}
               aria-label="Posture, from slouched to supported"
+              aria-valuetext={t < 0.5 ? `Slouched (${posture}%)` : `Supported (${posture}%)`}
             />
             <div className="flex justify-between text-[15px] text-[#524e7e]">
               <span>Slouched</span>
@@ -177,6 +178,7 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               src="/img/floor-slouch.webp"
               alt="A man reading on the floor with a rounded back"
               loading="lazy"
+              decoding="async"
               className="block h-[clamp(240px,38vw,560px)] w-full object-cover"
             />
             <figcaption className="absolute bottom-4 left-4 rounded-md bg-[#2e2874] px-4 py-2 text-[15px] font-medium text-white">
@@ -188,6 +190,7 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               src="/img/floor-sit.webp"
               alt="The same man reading on the floor in a posture seat, back upright"
               loading="lazy"
+              decoding="async"
               className="block h-[clamp(240px,38vw,560px)] w-full object-cover"
             />
             <figcaption className="absolute bottom-4 left-4 rounded-md bg-[#fdb913] px-4 py-2 text-[15px] font-medium text-[#1a1550]">
@@ -257,6 +260,7 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               value={foldFrame}
               onChange={(e) => setFoldFrame(Number(e.target.value))}
               aria-label="Fold the seat"
+              aria-valuetext={['Open', 'Half folded', 'Folded flat'][foldFrame]}
             />
             <div className="flex justify-between text-[15px] text-[#524e7e]">
               <span>Open</span>

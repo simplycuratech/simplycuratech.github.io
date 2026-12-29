@@ -115,7 +115,7 @@ const ShinyText = ({
   const syncRef = useRef<(() => void) | null>(null);
   const content = children ?? text;
 
-  settingsRef.current = {
+  const nextSettings: Settings = {
     color,
     shineColor,
     speed: Math.max(0.1, speed),
@@ -133,6 +133,10 @@ const ShinyText = ({
     pauseOnHover,
     disabled
   };
+
+  useEffect(() => {
+    settingsRef.current = nextSettings;
+  });
 
   useEffect(() => {
     syncRef.current?.();

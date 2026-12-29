@@ -19,7 +19,7 @@ export function SciencePage({ onNavigate }: SciencePageProps) {
   const firstNo = answers.findIndex((a) => !a);
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="sc-hero-surface border-b border-[#2e2874]/10 px-[max(5vw,18px)] py-[clamp(44px,6vw,88px)] text-[#1a1550]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_1.05fr]">
           <div>
@@ -146,6 +146,7 @@ export function SciencePage({ onNavigate }: SciencePageProps) {
               value={tilt}
               onChange={(e) => setTilt(Number(e.target.value))}
               aria-label="Head tilt in degrees"
+              aria-valuetext={`${tilt} degrees — ${NECK_LOAD[tilt]} kg on your neck`}
             />
             <div className="flex justify-between text-[15px] text-[#524e7e]">
               <span>Looking ahead</span>
