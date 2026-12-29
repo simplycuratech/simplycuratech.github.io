@@ -77,19 +77,20 @@ function getNeutralFabricMap(sourceMap: THREE.Texture | null): THREE.CanvasTextu
     ctx.drawImage(img as CanvasImageSource, 0, 0, off.width, off.height);
     const id = ctx.getImageData(0, 0, off.width, off.height);
     const d = id.data;
-    // Measure average luminance so we normalize peak corduroy ridges near white (~236)
+    // Measure average luminance so we normalize peak corduroy ridges near white (~240)
     let sum = 0;
-    const count = d.length / 4;
+    let count = 0;
     for (let i = 0; i < d.length; i += 16) {
       sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      count++;
     }
-    const avgLum = Math.max(24, sum / Math.max(1, count / 4));
-    const gain = Math.min(3.4, 212 / avgLum);
+    const avgLum = Math.max(16, sum / Math.max(1, count));
     for (let i = 0; i < d.length; i += 4) {
       const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      // Slight contrast boost keeps fine vertical corduroy ribs sharp in light Grey and dark Black
-      const contrasted = ((lum - avgLum) * 1.45 + avgLum) * gain;
-      const v = Math.max(110, Math.min(255, Math.round(contrasted)));
+      // Normalize ratio around 228 so multiplying by std.color preserves full saturation
+      // and keeps fine vertical corduroy ribs crisp without darkening into mud or grey
+      const ratio = lum / avgLum;
+      const v = Math.max(135, Math.min(255, Math.round(228 + (ratio - 1) * 145)));
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v;
@@ -115,6 +116,23 @@ function cloneAndWireChair(src: THREE.Group, initialSwatch: CushionSwatch): Chai
   const fabricMats: THREE.MeshStandardMaterial[] = [];
   const pipingMats: THREE.MeshStandardMaterial[] = [];
 
+  const applyFabricPhysicalFix = (mat: THREE.MeshStandardMaterial, hex: string) => {
+    mat.color.set(hex);
+    mat.metalness = 0;
+    mat.roughness = 0.94;
+    // The source GLB exports KHR_materials_sheen with pure white [1,1,1] sheenColorFactor,
+    // which washes dark teal-blue & charcoal cushions out into flat pale grey under studio lights!
+    if ((mat as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+      const phys = mat as THREE.MeshPhysicalMaterial;
+      phys.sheen = 0.22;
+      phys.sheenRoughness = 0.78;
+      phys.sheenColor = new THREE.Color(hex).lerp(new THREE.Color('#dbe8ef'), 0.22);
+      phys.specularIntensity = 0.1;
+      phys.envMapIntensity = 0.35;
+    }
+    mat.needsUpdate = true;
+  };
+
   const handleMat = (m: THREE.Material) => {
     const c = m.clone();
     c.side = THREE.DoubleSide;
@@ -125,13 +143,15 @@ function cloneAndWireChair(src: THREE.Group, initialSwatch: CushionSwatch): Chai
       if (neutral) {
         std.map = neutral;
       }
-      std.color.set(initialSwatch.cushionHex);
-      std.roughness = 0.88;
-      std.needsUpdate = true;
+      applyFabricPhysicalFix(std, initialSwatch.cushionHex);
       fabricMats.push(std);
     } else if (matName.includes('piping') || matName.includes('darkteal')) {
       const std = c as THREE.MeshStandardMaterial;
       std.color.set(initialSwatch.pipingHex);
+      std.roughness = 0.45;
+      if ((std as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+        (std as THREE.MeshPhysicalMaterial).specularIntensity = 0.25;
+      }
       std.needsUpdate = true;
       pipingMats.push(std);
     }
@@ -346,6 +366,8 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     let parts: PartEntry[] = [];
     let fabricMats: THREE.MeshStandardMaterial[] = [];
     let pipingMats: THREE.MeshStandardMaterial[] = [];
+    const sheenLift = new THREE.Color('#dbe8ef');
+    const sheenTarget = new THREE.Color();
     let modelReady = false;
     let targetT = 0;
     let currentT = 0;
@@ -429,10 +451,15 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       const idleFloat = reducedMotion ? 0 : Math.sin(now * 0.0005) * 0.035;
       root.rotation.y = -0.35 + t * (Math.PI * 2 + 0.65) + idleFloat;
 
-      // Smoothly lerp 3D cushion fabric & piping colors toward active reference swatch
+      // Smoothly lerp 3D cushion fabric, matched velvet sheen & piping colors toward active reference swatch
       const colLerp = reducedMotion ? 1 : 0.14;
+      sheenTarget.copy(targetFabricColRef.current).lerp(sheenLift, 0.22);
       for (const fm of fabricMats) {
         fm.color.lerp(targetFabricColRef.current, colLerp);
+        if ((fm as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+          const phys = fm as THREE.MeshPhysicalMaterial;
+          if (phys.sheenColor) phys.sheenColor.lerp(sheenTarget, colLerp);
+        }
       }
       for (const pm of pipingMats) {
         pm.color.lerp(targetPipingColRef.current, colLerp);
@@ -660,6 +687,8 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
     let parts: PartEntry[] = [];
     let fabricMats: THREE.MeshStandardMaterial[] = [];
     let pipingMats: THREE.MeshStandardMaterial[] = [];
+    const sheenLift = new THREE.Color('#dbe8ef');
+    const sheenTarget = new THREE.Color();
     let currentP = targetPRef.current;
 
     function fit() {
@@ -699,8 +728,13 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
       currentP += (targetPRef.current - currentP) * 0.12;
       applyExplode(parts, currentP);
       const colLerp = reducedMotion ? 1 : 0.14;
+      sheenTarget.copy(targetFabricColRef.current).lerp(sheenLift, 0.22);
       for (const fm of fabricMats) {
         fm.color.lerp(targetFabricColRef.current, colLerp);
+        if ((fm as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+          const phys = fm as THREE.MeshPhysicalMaterial;
+          if (phys.sheenColor) phys.sheenColor.lerp(sheenTarget, colLerp);
+        }
       }
       for (const pm of pipingMats) {
         pm.color.lerp(targetPipingColRef.current, colLerp);
