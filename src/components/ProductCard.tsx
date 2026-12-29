@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import SpotlightCard from '@/components/SpotlightCard';
-import type { SeatProduct } from '@/data/siteData';
+import { formatINR, type SeatProduct } from '@/data/siteData';
 
 interface ProductCardProps {
   product: SeatProduct;
@@ -43,7 +43,14 @@ export function ProductCard({ product, compact = false, onSelect }: ProductCardP
             compact ? 'h-[160px] sm:h-[220px]' : 'h-[190px] sm:h-[230px]'
           }`}
         />
-        <h3 className="text-[19px] font-medium text-[#1a1550] sm:text-[21px]">{product.name}</h3>
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-[19px] font-medium text-[#1a1550] sm:text-[21px]">{product.name}</h3>
+          {product.price && (
+            <span className="sc-num shrink-0 text-[16px] font-semibold text-[#2e2874]">
+              {formatINR(product.price)}
+            </span>
+          )}
+        </div>
         <p className="mt-1 text-[15px] text-[#5b5788] sm:text-[16px]">{product.line}</p>
       </SpotlightCard>
     </a>
