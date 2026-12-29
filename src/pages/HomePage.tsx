@@ -5,6 +5,7 @@ import ShinyText from '@/components/ShinyText';
 import { PersonSvg, PlaceSceneSvg } from '@/components/Illustrations';
 import { HeroCylindricalLoop } from '@/components/HeroCylindricalLoop';
 import { ProductCard } from '@/components/ProductCard';
+import { TrustMarquee } from '@/components/TrustMarquee';
 import { ScrollShowcase3D } from '@/components/UltraFlex3D';
 import { FEATURED_LOOP_IDS, PLACE_NAMES, PRODUCTS } from '@/data/siteData';
 
@@ -385,6 +386,9 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* Right-to-left looping example companies trust strip */}
+      <TrustMarquee />
 
       {/* Final CTA */}
       <section className="bg-[#fdb913] px-[max(5vw,18px)] py-[clamp(52px,7vw,96px)] text-[#1a1550]">

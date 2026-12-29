@@ -257,6 +257,28 @@ input[type="range"].sc-range::-moz-range-thumb {
   box-shadow: 0 4px 12px rgba(46, 40, 116, 0.25);
 }
 
+/* Right-to-left infinite trust logo marquee (compositor-only transform) */
+@keyframes sc-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.sc-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: sc-marquee 34s linear infinite;
+}
+
+.sc-marquee-wrap:hover .sc-marquee-track,
+.sc-marquee-wrap:focus-within .sc-marquee-track {
+  animation-play-state: paused;
+}
+
 /* Smooth reduced-motion fallback */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -265,6 +287,19 @@ input[type="range"].sc-range::-moz-range-thumb {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .sc-marquee-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+  .sc-marquee-primary {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: max(5vw, 18px);
+  }
+  .sc-marquee-clone {
+    display: none;
   }
 }
 
