@@ -2,12 +2,13 @@ import { useState } from 'react';
 import BlurText from '@/components/BlurText';
 import CountUp from '@/components/CountUp';
 import ShinyText from '@/components/ShinyText';
-import { PersonSvg, PlaceSceneSvg } from '@/components/Illustrations';
+import { PersonSvg } from '@/components/Illustrations';
 import { HeroCylindricalLoop } from '@/components/HeroCylindricalLoop';
+import { PlacesVideoSection } from '@/components/PlacesVideoSection';
 import { ProductCard } from '@/components/ProductCard';
 import { TrustMarquee } from '@/components/TrustMarquee';
 import { ScrollShowcase3D } from '@/components/UltraFlex3D';
-import { FEATURED_LOOP_IDS, PLACE_NAMES, PRODUCTS } from '@/data/siteData';
+import { FEATURED_LOOP_IDS, PRODUCTS } from '@/data/siteData';
 
 const POSTURE_ROWS = [
   ['Hips', 'Slide forward', 'Stay back'],
@@ -24,7 +25,6 @@ interface HomePageProps {
 export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
   const [posture, setPosture] = useState(100);
   const [foldFrame, setFoldFrame] = useState(0);
-  const [placeIdx, setPlaceIdx] = useState(0);
 
   const featuredFour = FEATURED_LOOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
     (p): p is (typeof PRODUCTS)[number] => Boolean(p)
@@ -283,41 +283,8 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
         </div>
       </section>
 
-      {/* Places Switcher — sharp segmented tabs (zero underlines) */}
-      <section>
-        <div className="bg-white px-[max(5vw,18px)] pt-[clamp(48px,6vw,84px)] pb-7 text-[#0e0b2b]">
-          <div className="mx-auto max-w-[1240px]">
-            <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
-              One support. Every seat.
-            </h2>
-            <div className="mt-6 inline-flex flex-wrap gap-1.5 rounded-[3px] border border-[#0e0b2b]/12 bg-[#f4f4f9] p-1">
-              {PLACE_NAMES.map((name, i) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={placeIdx === i}
-                  onClick={() => setPlaceIdx(i)}
-                  className={`min-h-[42px] rounded-[2px] px-4 text-[14px] font-medium whitespace-nowrap transition sm:text-[15px] ${
-                    placeIdx === i
-                      ? 'bg-[#0e0b2b] text-white shadow-[0_4px_12px_rgba(14,11,43,0.16)]'
-                      : 'text-[#4f4b74] hover:bg-white hover:text-[#0e0b2b]'
-                  }`}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="relative h-[clamp(360px,54vw,640px)] overflow-hidden">
-          <PlaceSceneSvg name={PLACE_NAMES[placeIdx]} />
-          <img
-            src="/img/front.webp"
-            alt={`The posture seat in ${PLACE_NAMES[placeIdx]}`}
-            className="absolute bottom-[15%] left-1/2 h-[44%] -translate-x-1/2 object-contain sm:h-[52%]"
-          />
-        </div>
-      </section>
+      {/* One support. Every seat. — optimised looping video */}
+      <PlacesVideoSection />
 
       {/* Sitting check teaser + Lakshmi R quote */}
       <section className="border-y border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] py-[clamp(56px,8vw,112px)] text-[#0e0b2b]">
