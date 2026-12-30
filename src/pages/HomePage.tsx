@@ -4,7 +4,6 @@ import CountUp from '@/components/CountUp';
 import ShinyText from '@/components/ShinyText';
 import { PersonSvg } from '@/components/Illustrations';
 import { HeroCylindricalLoop } from '@/components/HeroCylindricalLoop';
-import { HowToSitSection } from '@/components/HowToSitSection';
 import { PlacesVideoSection } from '@/components/PlacesVideoSection';
 import { ProductCard } from '@/components/ProductCard';
 import { TrustMarquee } from '@/components/TrustMarquee';
@@ -129,18 +128,18 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
       {/* Scroll-Choreographed 3D Showcase — ZERO canvas buttons */}
       <ScrollShowcase3D onNavigateProduct={() => onNavigate('adult-foldable')} />
 
-      {/* Interactive Posture Slider */}
-      <section id="move" className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,120px)] text-[#1a1550]">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-[clamp(28px,5vw,80px)] lg:grid-cols-2">
-          <div>
+      {/* Interactive Posture Slider — compact, single-viewport footprint */}
+      <section id="move" className="bg-white px-[max(5vw,18px)] py-[clamp(36px,4.5vw,60px)] text-[#0e0b2b]">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-[clamp(20px,4vw,56px)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
+          <div className="mx-auto w-full max-w-[360px] rounded-[3px] border border-[#0e0b2b]/10 bg-[#f4f4f9] p-3 lg:max-w-[390px]">
             <PersonSvg t={t} />
           </div>
           <div>
-            <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em] text-balance text-[#1a1550]">
+            <h2 className="text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.05] tracking-[-0.03em] text-balance text-[#0e0b2b]">
               Change the seat. Change the shape.
             </h2>
-            <p className="mt-4 mb-7 max-w-[34em] text-[clamp(18px,1.7vw,22px)] font-normal text-[#524e7e]">
-              Drag to see what support does.
+            <p className="mt-2 mb-4 max-w-[36ch] text-[clamp(15px,1.3vw,18px)] font-normal text-[#4f4b74]">
+              Drag to see what lumbar support does.
             </p>
             <input
               type="range"
@@ -152,18 +151,34 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               aria-label="Posture, from slouched to supported"
               aria-valuetext={t < 0.5 ? `Slouched (${posture}%)` : `Supported (${posture}%)`}
             />
-            <div className="flex justify-between text-[15px] text-[#524e7e]">
-              <span>Slouched</span>
-              <span>Supported</span>
+            <div className="flex justify-between text-[13px] font-medium text-[#4f4b74]">
+              <button
+                type="button"
+                onClick={() => setPosture(0)}
+                className={`rounded-[2px] px-2 py-0.5 transition ${
+                  t < 0.5 ? 'bg-[#0e0b2b] text-white' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                }`}
+              >
+                Slouched
+              </button>
+              <button
+                type="button"
+                onClick={() => setPosture(100)}
+                className={`rounded-[2px] px-2 py-0.5 transition ${
+                  t >= 0.5 ? 'bg-[#fdb913] font-semibold text-[#0e0b2b]' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                }`}
+              >
+                Supported
+              </button>
             </div>
-            <ul className="mt-6 grid list-none gap-1.5 p-0">
+            <ul className="mt-4 grid list-none grid-cols-1 gap-px border border-[#0e0b2b]/10 bg-[#0e0b2b]/10 p-0 sm:grid-cols-2">
               {POSTURE_ROWS.map(([label, bad, good]) => (
                 <li
                   key={label}
-                  className="grid grid-cols-[110px_1fr] rounded-[2px] px-3.5 py-2.5 text-[16px] odd:bg-[#f4f4f9]"
+                  className="flex flex-col justify-center bg-white px-3.5 py-2.5 text-[14px]"
                 >
-                  <span className="text-[#4f4b74]">{label}</span>
-                  <span className="font-medium text-[#0e0b2b]">{t < 0.5 ? bad : good}</span>
+                  <span className="text-[12px] font-medium text-[#4f4b74]">{label}</span>
+                  <span className="mt-0.5 font-semibold text-[#0e0b2b]">{t < 0.5 ? bad : good}</span>
                 </li>
               ))}
             </ul>
@@ -254,11 +269,8 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
         </div>
       </section>
 
-      {/* How to sit — seven-point posture guide */}
-      <HowToSitSection onNavigate={onNavigate} />
-
       {/* Sitting check teaser + Lakshmi R quote */}
-      <section className="border-y border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] py-[clamp(56px,8vw,112px)] text-[#0e0b2b]">
+      <section className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,112px)] text-[#0e0b2b]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-[clamp(28px,5vw,80px)] lg:grid-cols-2">
           <div>
             <h2 className="text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em]">
