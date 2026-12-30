@@ -4,6 +4,7 @@ import CountUp from '@/components/CountUp';
 import ShinyText from '@/components/ShinyText';
 import { PersonSvg } from '@/components/Illustrations';
 import { HeroCylindricalLoop } from '@/components/HeroCylindricalLoop';
+import { HowToSitSection } from '@/components/HowToSitSection';
 import { PlacesVideoSection } from '@/components/PlacesVideoSection';
 import { ProductCard } from '@/components/ProductCard';
 import { TrustMarquee } from '@/components/TrustMarquee';
@@ -170,38 +171,8 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
         </div>
       </section>
 
-      {/* Floor before/after pair — sleek obsidian-indigo contrast band */}
-      <section className="sc-dark-focus bg-[#0e0b2b] pt-[clamp(48px,7vw,92px)] text-white">
-        <h2 className="mx-auto max-w-[1240px] px-[max(5vw,18px)] pb-8 text-[clamp(34px,4.6vw,56px)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance">
-          Same floor. Same book. Better back.
-        </h2>
-        <div className="grid grid-cols-1 gap-px bg-white/10 sm:grid-cols-2">
-          <figure className="relative m-0">
-            <img
-              src="/img/floor-slouch.webp"
-              alt="A man reading on the floor with a rounded back"
-              loading="lazy"
-              decoding="async"
-              className="block h-[clamp(240px,38vw,560px)] w-full object-cover"
-            />
-            <figcaption className="absolute bottom-4 left-4 rounded-[2px] bg-[#0e0b2b]/92 px-4 py-2 text-[13px] font-semibold tracking-[0.02em] text-white backdrop-blur-sm">
-              Without support
-            </figcaption>
-          </figure>
-          <figure className="relative m-0">
-            <img
-              src="/img/floor-sit.webp"
-              alt="The same man reading on the floor in a posture seat, back upright"
-              loading="lazy"
-              decoding="async"
-              className="block h-[clamp(240px,38vw,560px)] w-full object-cover"
-            />
-            <figcaption className="absolute bottom-4 left-4 rounded-[2px] bg-[#fdb913] px-4 py-2 text-[13px] font-semibold tracking-[0.02em] text-[#0e0b2b]">
-              With SimplyCura
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+      {/* One support. Every seat. — optimised looping video (no pause button) */}
+      <PlacesVideoSection />
 
       {/* Full range horizontal strip */}
       <section className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,112px)] text-[#0e0b2b]">
@@ -283,8 +254,8 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
         </div>
       </section>
 
-      {/* One support. Every seat. — optimised looping video */}
-      <PlacesVideoSection />
+      {/* How to sit — seven-point posture guide */}
+      <HowToSitSection onNavigate={onNavigate} />
 
       {/* Sitting check teaser + Lakshmi R quote */}
       <section className="border-y border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] py-[clamp(56px,8vw,112px)] text-[#0e0b2b]">
