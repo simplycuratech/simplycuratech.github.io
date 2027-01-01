@@ -240,6 +240,29 @@ export function NeckLoadStage() {
                 <stop offset="55%" stopColor="#0e0b2b" />
                 <stop offset="100%" stopColor="#060417" />
               </linearGradient>
+              <radialGradient id={`${uid}-head3d`} cx="36%" cy="28%" r="72%">
+                <stop offset="0%" stopColor="#8c84e8" />
+                <stop offset="44%" stopColor="#584fc0" />
+                <stop offset="84%" stopColor="#352d83" />
+                <stop offset="100%" stopColor="#1e1850" />
+              </radialGradient>
+              <linearGradient id={`${uid}-torso3d`} x1="0.1" y1="0" x2="0.95" y2="0.9">
+                <stop offset="0%" stopColor="#4c43ad" />
+                <stop offset="42%" stopColor="#2c2670" />
+                <stop offset="100%" stopColor="#120e38" />
+              </linearGradient>
+              <radialGradient id={`${uid}-strainHalo`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#e86214" stopOpacity="0.78" />
+                <stop offset="52%" stopColor="#fdb913" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#fdb913" stopOpacity="0" />
+              </radialGradient>
+              <filter id={`${uid}-softGlow`} x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4.5" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
             {/* Subtle architectural reference hairlines */}
@@ -357,7 +380,18 @@ export function NeckLoadStage() {
             />
 
             {/* Neck soft-tissue contour */}
-            <path d={neckPath} fill="#4c44a8" />
+            <path d={neckPath} fill={`url(#${uid}-head3d)`} />
+
+            {/* Cervical disc compression glow halo when tilted forward */}
+            {u > 0.14 && (
+              <circle
+                cx={cMidX.toFixed(1)}
+                cy={cMidY.toFixed(1)}
+                r={(18 + u * 24).toFixed(1)}
+                fill={`url(#${uid}-strainHalo)`}
+                opacity={Number((u * 0.92).toFixed(2))}
+              />
+            )}
 
             {/* Posterior muscle strain indicator */}
             <path
@@ -367,6 +401,7 @@ export function NeckLoadStage() {
               strokeWidth={lerp(2.5, 6.2, u).toFixed(1)}
               strokeLinecap="round"
               strokeOpacity={lerp(0.35, 0.92, u).toFixed(2)}
+              filter={u > 0.35 ? `url(#${uid}-softGlow)` : undefined}
             />
 
             {/* C1–C7 cervical vertebrae */}
@@ -392,7 +427,7 @@ export function NeckLoadStage() {
             {/* Seated upper torso & collar */}
             <path
               d="M 116 440 C 118 372, 134 322, 174 294 C 194 282, 226 282, 250 296 C 276 312, 286 356, 288 440 Z"
-              fill="#2e2874"
+              fill={`url(#${uid}-torso3d)`}
             />
             {/* Shirt collar rim */}
             <path
@@ -432,7 +467,16 @@ export function NeckLoadStage() {
                   C 20 5, 8 4, 2 10
                   L -20 2 Z
                 "
-                fill="#5248b8"
+                fill={`url(#${uid}-head3d)`}
+              />
+              {/* Specular crown rim highlight */}
+              <path
+                d="M -28 -88 C -10 -106, 22 -106, 38 -92"
+                fill="none"
+                stroke="#857de6"
+                strokeOpacity="0.45"
+                strokeWidth="3"
+                strokeLinecap="round"
               />
               {/* Hair silhouette */}
               <path
@@ -699,7 +743,13 @@ export function NeckLoadStage() {
                       : 'border-[#0e0b2b]/14 bg-white text-[#0e0b2b] hover:border-[#0e0b2b] hover:bg-[#eaeaf4]'
                   }`}
                 >
-                  <span className="sc-num text-[13px] font-semibold">{pt.angle}°</span>
+                  <span
+                    className={`sc-num text-[13px] font-semibold ${
+                      active ? 'text-white' : 'text-[#0e0b2b]'
+                    }`}
+                  >
+                    {pt.angle}°
+                  </span>
                   <span
                     className={`sc-num text-[11px] font-medium ${
                       active ? 'text-[#fdb913]' : 'text-[#4f4b74]'
