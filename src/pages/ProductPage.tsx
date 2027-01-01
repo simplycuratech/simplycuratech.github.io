@@ -244,10 +244,16 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
               ['Shell', 'Lightweight polypropylene (PP)'],
               ['Cushion', 'High-density foam, breathable surface'],
               ['Use it on', 'Chairs, floor, bed, sofa, car seats'],
-              ['Size', tbc],
-              ['Weight', tbc],
+              [
+                'Size (L × W × H)',
+                <span key="size" className="sc-num">
+                  {product.dimensionsCm.length} × {product.dimensionsCm.width} ×{' '}
+                  {product.dimensionsCm.height} cm
+                </span>,
+              ],
+              ['Weight', <span key="weight" className="sc-num">{product.weightGrams} g</span>],
               [product.who === 'Kids' ? 'Age and weight limit' : 'Maximum user weight', tbc],
-              ['Country of origin', tbc],
+              ['Country of origin', product.origin],
             ].map(([k, v], i) => (
               <div
                 key={i}

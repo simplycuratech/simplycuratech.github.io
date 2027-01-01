@@ -122,7 +122,7 @@ export function TrustMarquee() {
             id="trust-heading"
             className="text-[clamp(26px,3.2vw,40px)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0b2b]"
           >
-            Built for teams, clinics &amp; everyday desks.
+            Supporting healthier workplaces, clinics &amp; everyday lives.
           </h2>
           <p className="max-w-[38ch] text-[13px] font-medium text-[#4f4b74]">
             Preview placeholder brands &mdash; replace with confirmed partners before launch.

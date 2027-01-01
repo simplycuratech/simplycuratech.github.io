@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink, FileText } from 'lucide-react';
 import BlurText from '@/components/BlurText';
 import { PedalSvg } from '@/components/Illustrations';
 
@@ -70,6 +71,7 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
               ['smart', 'Smart corrector'],
               ['app', 'Mobile app'],
               ['pedal', 'Smart pedal'],
+              ['catalogue', 'Catalogue'],
             ].map(([hash, label]) => (
               <a
                 key={hash}
@@ -294,6 +296,91 @@ export function SolvingPage({ onNavigate }: SolvingPageProps) {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Catalogue & NeuroZenX (Preview placeholders) */}
+      <section
+        id="catalogue"
+        aria-labelledby="catalogue-heading"
+        className="border-t border-[#0e0b2b]/10 bg-white px-[max(5vw,18px)] py-[clamp(48px,6.5vw,84px)] text-[#0e0b2b]"
+      >
+        <div className="mx-auto max-w-[1240px]">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2
+              id="catalogue-heading"
+              className="text-[clamp(30px,4vw,48px)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#0e0b2b]"
+            >
+              Catalogue &amp; partner ecosystem.
+            </h2>
+            <p className="max-w-[38ch] text-[14px] text-[#4f4b74]">
+              Preview placeholders &mdash; the final catalogue PDF and website link will be added
+              before launch.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-[3px] border border-dashed border-[#0e0b2b]/22 bg-[#f4f4f9] p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#0e0b2b]/14 bg-white text-[#0e0b2b]">
+                    <FileText size={19} aria-hidden="true" />
+                  </span>
+                  <span className="rounded-[2px] border border-[#0e0b2b]/16 bg-white px-2.5 py-1 text-[12px] font-semibold text-[#4f4b74]">
+                    Preview placeholder
+                  </span>
+                </div>
+                <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.02em] text-[#0e0b2b]">
+                  Product catalogue
+                </h3>
+                <p className="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-[#4f4b74]">
+                  Downloadable catalogue covering SimplyCura posture seats, dimensions, weights,
+                  and upcoming smart wellness line.
+                </p>
+              </div>
+              <div className="mt-6">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[46px] cursor-not-allowed items-center justify-center rounded-[3px] border border-[#0e0b2b]/16 bg-white px-6 text-[14px] font-medium whitespace-nowrap text-[#4f4b74]"
+                >
+                  Catalogue PDF coming soon
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-[3px] border border-dashed border-[#0e0b2b]/22 bg-[#f4f4f9] p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#0e0b2b]/14 bg-[#0e0b2b] text-[#fdb913]">
+                    <ExternalLink size={19} aria-hidden="true" />
+                  </span>
+                  <span className="rounded-[2px] border border-[#0e0b2b]/16 bg-white px-2.5 py-1 text-[12px] font-semibold text-[#4f4b74]">
+                    Preview placeholder
+                  </span>
+                </div>
+                <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.02em] text-[#0e0b2b]">
+                  NeuroZenX
+                </h3>
+                <p className="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-[#4f4b74]">
+                  Direct hyperlink to the NeuroZenX website will be connected here once the final
+                  URL is confirmed.
+                </p>
+              </div>
+              <div className="mt-6">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[46px] cursor-not-allowed items-center gap-2 rounded-[3px] border border-[#0e0b2b]/16 bg-white px-6 text-[14px] font-medium whitespace-nowrap text-[#4f4b74]"
+                >
+                  <span>NeuroZenX website (link to add)</span>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>

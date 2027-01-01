@@ -1,4 +1,5 @@
 import BlurText from '@/components/BlurText';
+import { DealerFormSection } from '@/components/DealerFormSection';
 import { FAQ_ITEMS } from '@/data/siteData';
 
 export function HelpPage() {
@@ -10,7 +11,7 @@ export function HelpPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
-      <section className="px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)]">
+      <section className="px-[max(5vw,18px)] py-[clamp(56px,8vw,96px)]">
         <div className="mx-auto max-w-[1240px]">
           <BlurText
             as="h1"
@@ -43,7 +44,12 @@ export function HelpPage() {
               <p className="mt-2.5 mb-7 text-[17px] leading-relaxed text-[#2d295c]">
                 +91 90195 35387
                 <br />
-                contactus@simplycura.com
+                <a
+                  href="mailto:contactus@simplycura.com"
+                  className="text-[#2e2874] no-underline transition hover:underline"
+                >
+                  contactus@simplycura.com
+                </a>
               </p>
 
               <h3 className="text-[21px] font-medium">Policies</h3>
@@ -76,6 +82,8 @@ export function HelpPage() {
           </div>
         </div>
       </section>
+
+      <DealerFormSection />
     </main>
   );
 }

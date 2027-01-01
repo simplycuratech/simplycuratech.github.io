@@ -103,7 +103,7 @@ const NAV_GROUPS: NavGroup[] = [
         links: [
           { hash: 'doctors', label: 'Doctors and feedback' },
           { hash: 'corporates', label: 'Corporates' },
-          { hash: 'help', label: 'Become a dealer' },
+          { hash: 'dealer', label: 'Become a dealer' },
         ],
       },
       {

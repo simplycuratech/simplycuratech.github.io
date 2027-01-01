@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import BlurText from '@/components/BlurText';
 import CountUp from '@/components/CountUp';
 import ShinyText from '@/components/ShinyText';
@@ -11,10 +12,10 @@ import { ScrollShowcase3D } from '@/components/UltraFlex3D';
 import { FEATURED_LOOP_IDS, PRODUCTS } from '@/data/siteData';
 
 const POSTURE_ROWS = [
-  ['Hips', 'Slide forward', 'Stay back'],
-  ['Lower back', 'Rounds out', 'Keeps its curve'],
-  ['Shoulders', 'Roll forward', 'Rest easy'],
-  ['Head', 'Drifts ahead', 'In line'],
+  ['Lower back', 'Higher risk of discomfort', 'Better lumbar support'],
+  ['Neck & upper back', 'Higher risk of pain', 'Reduced postural strain'],
+  ['Eye comfort', 'Potentially increased eye strain', 'Better screen positioning'],
+  ['Productivity', 'Discomfort can affect focus', 'Better sitting comfort'],
 ] as const;
 
 interface HomePageProps {
@@ -24,13 +25,56 @@ interface HomePageProps {
 
 export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
   const [posture, setPosture] = useState(100);
+  const [smoothPosture, setSmoothPosture] = useState(100);
   const [foldFrame, setFoldFrame] = useState(0);
+  const posturePosRef = useRef(100);
+  const postureVelRef = useRef(0);
+  const reducedMotion = useReducedMotion();
+
+  // Critically damped 60fps spring so dragging or toggling the posture slider stays silky
+  useEffect(() => {
+    if (reducedMotion) {
+      posturePosRef.current = posture;
+      postureVelRef.current = 0;
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const force = -200 * (posturePosRef.current - posture) - 26 * postureVelRef.current;
+      postureVelRef.current += force * dt;
+      posturePosRef.current += postureVelRef.current * dt;
+
+      if (
+        Math.abs(posture - posturePosRef.current) < 0.08 &&
+        Math.abs(postureVelRef.current) < 0.08
+      ) {
+        posturePosRef.current = posture;
+        postureVelRef.current = 0;
+        setSmoothPosture(posture);
+        return;
+      }
+
+      setSmoothPosture(posturePosRef.current);
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [posture, reducedMotion]);
 
   const featuredFour = FEATURED_LOOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
     (p): p is (typeof PRODUCTS)[number] => Boolean(p)
   );
 
-  const t = posture / 100;
+  const activePosture = reducedMotion ? posture : smoothPosture;
+  const t = Math.max(0, Math.min(1, activePosture / 100));
+  const isSupported = posture >= 50;
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -155,30 +199,64 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               <button
                 type="button"
                 onClick={() => setPosture(0)}
-                className={`rounded-[2px] px-2 py-0.5 transition ${
-                  t < 0.5 ? 'bg-[#0e0b2b] text-white' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                aria-pressed={!isSupported}
+                className={`rounded-[2px] px-2.5 py-0.5 transition ${
+                  !isSupported ? 'bg-[#0e0b2b] text-white' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
                 }`}
               >
                 Slouched
               </button>
+              <span className="sc-num text-[12px] font-semibold text-[#4f4b74]">
+                {Math.round(activePosture)}% supported
+              </span>
               <button
                 type="button"
                 onClick={() => setPosture(100)}
-                className={`rounded-[2px] px-2 py-0.5 transition ${
-                  t >= 0.5 ? 'bg-[#fdb913] font-semibold text-[#0e0b2b]' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                aria-pressed={isSupported}
+                className={`rounded-[2px] px-2.5 py-0.5 transition ${
+                  isSupported
+                    ? 'bg-[#fdb913] font-semibold text-[#0e0b2b]'
+                    : 'text-[#4f4b74] hover:text-[#0e0b2b]'
                 }`}
               >
                 Supported
               </button>
             </div>
-            <ul className="mt-4 grid list-none grid-cols-1 gap-px border border-[#0e0b2b]/10 bg-[#0e0b2b]/10 p-0 sm:grid-cols-2">
+            <ul
+              aria-live="polite"
+              className="mt-4 grid list-none grid-cols-1 gap-px border border-[#0e0b2b]/10 bg-[#0e0b2b]/10 p-0 sm:grid-cols-2"
+            >
               {POSTURE_ROWS.map(([label, bad, good]) => (
                 <li
                   key={label}
                   className="flex flex-col justify-center bg-white px-3.5 py-2.5 text-[14px]"
                 >
-                  <span className="text-[12px] font-medium text-[#4f4b74]">{label}</span>
-                  <span className="mt-0.5 font-semibold text-[#0e0b2b]">{t < 0.5 ? bad : good}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium text-[#4f4b74]">{label}</span>
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        isSupported ? 'text-[#8c6100]' : 'text-[#4f4b74]'
+                      }`}
+                    >
+                      {isSupported ? 'Supported' : 'Slouched'}
+                    </span>
+                  </div>
+                  <span
+                    className={`mt-0.5 font-semibold leading-snug transition-colors duration-150 ${
+                      isSupported ? 'text-[#0e0b2b]' : 'text-[#2e2874]'
+                    }`}
+                  >
+                    {isSupported ? good : bad}
+                  </span>
+                  <div
+                    aria-hidden="true"
+                    className="mt-2 h-[2px] w-full overflow-hidden bg-[#0e0b2b]/10"
+                  >
+                    <div
+                      className="sc-progress-fill h-full w-full origin-left"
+                      style={{ transform: `scaleX(${t.toFixed(3)})` }}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

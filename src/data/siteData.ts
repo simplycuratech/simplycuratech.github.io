@@ -7,6 +7,9 @@ export interface SeatProduct {
   fold: boolean;
   line: string;
   color: string;
+  origin: string;
+  weightGrams: number;
+  dimensionsCm: { length: number; width: number; height: number };
   cushionHex: string;
   pipingHex: string;
   images: string[];
@@ -36,6 +39,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: true,
     line: 'Folds up. Goes anywhere.',
     color: 'Teal Blue',
+    origin: 'South Korea / China',
+    weightGrams: 1200,
+    dimensionsCm: { length: 42, width: 35, height: 19 },
     cushionHex: '#314e60',
     pipingHex: '#1d313d',
     images: r8('af'),
@@ -50,6 +56,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: false,
     line: 'One piece. Always ready.',
     color: 'Black',
+    origin: 'South Korea / China',
+    weightGrams: 850,
+    dimensionsCm: { length: 42, width: 35, height: 35 },
     cushionHex: '#22242a',
     pipingHex: '#101116',
     images: r8('ab'),
@@ -63,6 +72,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: false,
     line: 'One piece. Soft grey.',
     color: 'Cool Grey',
+    origin: 'South Korea / China',
+    weightGrams: 850,
+    dimensionsCm: { length: 42, width: 35, height: 35 },
     cushionHex: '#a1a9b0',
     pipingHex: '#717a82',
     images: ['adult-grey'],
@@ -76,6 +88,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: true,
     line: 'Space print. Folds for school.',
     color: 'Space Slate',
+    origin: 'South Korea / China',
+    weightGrams: 850,
+    dimensionsCm: { length: 29, width: 29, height: 15 },
     cushionHex: '#737685',
     pipingHex: '#4c4f5e',
     images: r8('kf'),
@@ -89,6 +104,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: false,
     line: 'One piece. Made for study time.',
     color: 'Black',
+    origin: 'South Korea / China',
+    weightGrams: 650,
+    dimensionsCm: { length: 29, width: 29, height: 32 },
     cushionHex: '#24262c',
     pipingHex: '#111216',
     images: ['kids-black'],
@@ -101,6 +119,9 @@ export const PRODUCTS: SeatProduct[] = [
     fold: false,
     line: 'One piece. Easy to match.',
     color: 'Grey',
+    origin: 'South Korea / China',
+    weightGrams: 650,
+    dimensionsCm: { length: 29, width: 29, height: 32 },
     cushionHex: '#8d949c',
     pipingHex: '#5f666e',
     images: r8('kg'),

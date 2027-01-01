@@ -78,10 +78,12 @@ const ANCHOR_TO_PAGE: Record<string, PageName> = {
   smart: 'solving',
   app: 'solving',
   pedal: 'solving',
+  catalogue: 'solving',
   blogs: 'discover',
   instagram: 'discover',
   corporates: 'discover',
   story: 'discover',
+  dealer: 'help',
 };
 
 const PAGE_META: Record<PageName, { title: string; description: string }> = {
@@ -198,17 +200,42 @@ export default function App() {
     }
   }, [cart]);
 
+  const scrollTimerRef = useRef<number | null>(null);
+
   const scrollAfterRoute = useCallback((anchor?: string) => {
-    requestAnimationFrame(() => {
-      if (anchor) {
-        const target = document.getElementById(anchor);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          return;
-        }
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = null;
+    }
+
+    if (!anchor) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      });
+      return;
+    }
+
+    // Delay slightly past native hashchange handling & retry so lazy chunks mount first
+    let attempts = 0;
+    const tryScroll = () => {
+      const target = document.getElementById(anchor);
+      if (target) {
+        const headerH =
+          parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) ||
+          96;
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerH - 8);
+        window.scrollTo({ top, behavior: 'smooth' });
+        scrollTimerRef.current = null;
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    });
+      attempts += 1;
+      if (attempts < 30) {
+        scrollTimerRef.current = window.setTimeout(tryScroll, 60);
+      } else {
+        scrollTimerRef.current = null;
+      }
+    };
+    scrollTimerRef.current = window.setTimeout(tryScroll, 40);
   }, []);
 
   useEffect(() => {
@@ -223,7 +250,10 @@ export default function App() {
     window.addEventListener('hashchange', onHashChange);
     // Initial scroll if landing directly on an anchor
     if (route.anchor) scrollAfterRoute(route.anchor);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollAfterRoute]);
 

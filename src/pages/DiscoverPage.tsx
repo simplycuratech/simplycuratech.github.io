@@ -204,10 +204,10 @@ export function DiscoverPage({ onNavigate, onOpenBlog }: DiscoverPageProps) {
             Want to be a dealer?
           </h2>
           <a
-            href="#help"
+            href="#dealer"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('help');
+              onNavigate('dealer');
             }}
             className="inline-flex min-h-[52px] items-center justify-center rounded-[3px] bg-[#fdb913] px-8 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] transition hover:bg-[#ffca45]"
           >
