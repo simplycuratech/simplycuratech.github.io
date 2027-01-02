@@ -9,9 +9,17 @@ interface CartDialogProps {
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onBrowseSeats?: () => void;
+  onNavigatePolicy?: (hash: string) => void;
 }
 
-export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: CartDialogProps) {
+export function CartDialog({
+  open,
+  cart,
+  onClose,
+  onUpdateQty,
+  onBrowseSeats,
+  onNavigatePolicy,
+}: CartDialogProps) {
   const [payMsg, setPayMsg] = useState('');
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
@@ -178,6 +186,55 @@ export function CartDialog({ open, cart, onClose, onUpdateQty, onBrowseSeats }: 
               <p role="status" className="mt-2.5 min-h-[1.5em] text-[15px] text-[#5b5788]">
                 {payMsg}
               </p>
+              {onNavigatePolicy && (
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#4f4b74]">
+                  Orders are subject to our{' '}
+                  <a
+                    href="#shipping-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigatePolicy('shipping-policy');
+                    }}
+                    className="font-medium text-[#2e2874] no-underline hover:underline"
+                  >
+                    Shipping
+                  </a>
+                  ,{' '}
+                  <a
+                    href="#cancellation-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigatePolicy('cancellation-policy');
+                    }}
+                    className="font-medium text-[#2e2874] no-underline hover:underline"
+                  >
+                    Cancellation
+                  </a>
+                  ,{' '}
+                  <a
+                    href="#return-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigatePolicy('return-policy');
+                    }}
+                    className="font-medium text-[#2e2874] no-underline hover:underline"
+                  >
+                    Return
+                  </a>{' '}
+                  &amp;{' '}
+                  <a
+                    href="#payment-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigatePolicy('payment-policy');
+                    }}
+                    className="font-medium text-[#2e2874] no-underline hover:underline"
+                  >
+                    Payment
+                  </a>{' '}
+                  policies.
+                </p>
+              )}
             </div>
           </motion.div>
         </div>

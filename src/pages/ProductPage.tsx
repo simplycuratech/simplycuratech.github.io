@@ -199,9 +199,54 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
 
           <dl className="mt-7 text-[16px]">
             {[
-              ['Delivery', 'Across India.'],
-              ['Returns', 'No returns'],
-              ['Warranty', '1 year for manufacturing defect'],
+              [
+                'Delivery',
+                <span key="del">
+                  Across India (1–3 business days processing).{' '}
+                  <a
+                    href="#shipping-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('shipping-policy');
+                    }}
+                    className="text-[13px] font-semibold text-[#2e2874] no-underline hover:underline"
+                  >
+                    Policy
+                  </a>
+                </span>,
+              ],
+              [
+                'Returns',
+                <span key="ret">
+                  No returns{' '}
+                  <a
+                    href="#return-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('return-policy');
+                    }}
+                    className="text-[13px] font-semibold text-[#2e2874] no-underline hover:underline"
+                  >
+                    Policy
+                  </a>
+                </span>,
+              ],
+              [
+                'Warranty',
+                <span key="war">
+                  1 year for manufacturing defect{' '}
+                  <a
+                    href="#warranty-policy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('warranty-policy');
+                    }}
+                    className="text-[13px] font-semibold text-[#2e2874] no-underline hover:underline"
+                  >
+                    Policy
+                  </a>
+                </span>,
+              ],
               ['Also on', 'Amazon'],
             ].map(([k, v], i) => (
               <div
@@ -257,6 +302,28 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
             a spine condition, or had recent back or hip surgery. Stop if you feel pain, numbness
             or tingling.
           </p>
+          <div className="mt-4 flex flex-wrap gap-3 text-[13.5px] font-semibold">
+            <a
+              href="#health-disclaimer"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('health-disclaimer');
+              }}
+              className="text-[#2e2874] no-underline transition hover:text-[#0e0b2b] hover:underline"
+            >
+              Health &amp; Product Disclaimer
+            </a>
+            <a
+              href="#disclosure-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('disclosure-policy');
+              }}
+              className="text-[#2e2874] no-underline transition hover:text-[#0e0b2b] hover:underline"
+            >
+              Product Information &amp; Disclosure Policy
+            </a>
+          </div>
         </div>
       </div>
     </main>

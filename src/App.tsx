@@ -4,6 +4,7 @@ import { FloatingNavbar } from '@/components/FloatingNavbar';
 import { BlogDialog, CartDialog } from '@/components/CartAndBlogDialogs';
 import { HomePage } from '@/pages/HomePage';
 import { getProductById, PRODUCTS } from '@/data/siteData';
+import { getPolicyMetaById, isPolicyId, POLICY_META, type PolicyId } from '@/data/policyMeta';
 
 const PosturePage = lazy(() =>
   import('@/pages/PosturePage').then((m) => ({ default: m.PosturePage }))
@@ -83,6 +84,17 @@ const ANCHOR_TO_PAGE: Record<string, PageName> = {
   corporates: 'discover',
   story: 'discover',
   dealer: 'help',
+  policies: 'help',
+  'privacy-policy': 'help',
+  'shipping-policy': 'help',
+  'cancellation-policy': 'help',
+  'return-policy': 'help',
+  'refund-policy': 'help',
+  'payment-policy': 'help',
+  'warranty-policy': 'help',
+  'disclosure-policy': 'help',
+  'health-disclaimer': 'help',
+  'grievance-policy': 'help',
 };
 
 const PAGE_META: Record<PageName, { title: string; description: string }> = {
@@ -129,11 +141,13 @@ function resolveHash(rawHash: string): {
   page: PageName;
   productId?: string;
   anchor?: string;
+  policyId?: PolicyId;
 } {
   const h = rawHash.replace(/^#/, '');
   const prod = getProductById(h);
   if (prod) return { page: 'shop', productId: prod.id };
   if (h === 'shop') return { page: 'shop', productId: PRODUCTS[0].id };
+  if (isPolicyId(h)) return { page: 'help', anchor: 'policies', policyId: h };
   if (h in ANCHOR_TO_PAGE) return { page: ANCHOR_TO_PAGE[h], anchor: h };
   if (VALID_PAGES.includes(h as PageName)) return { page: h as PageName };
   return { page: 'home' };
@@ -163,6 +177,9 @@ export default function App() {
   const [route, setRoute] = useState(() => resolveHash(window.location.hash));
   const [activeProductId, setActiveProductId] = useState(
     () => resolveHash(window.location.hash).productId ?? PRODUCTS[0].id
+  );
+  const [activePolicyId, setActivePolicyId] = useState<PolicyId>(
+    () => resolveHash(window.location.hash).policyId ?? 'privacy-policy'
   );
   const [cart, setCart] = useState<Record<string, number>>(loadInitialCart);
   const [cartOpen, setCartOpen] = useState(false);
@@ -214,27 +231,35 @@ export default function App() {
       return;
     }
 
-    // Delay slightly past native hashchange handling & retry so lazy chunks mount first
+    // Delay slightly past native hashchange handling & retry so lazy chunks mount and lay out first
     let attempts = 0;
     const tryScroll = () => {
       const target = document.getElementById(anchor);
       if (target) {
-        const headerH =
-          parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) ||
-          96;
-        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerH - 8);
-        window.scrollTo({ top, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const el = document.getElementById(anchor);
+            if (!el) return;
+            const headerH =
+              parseInt(
+                getComputedStyle(document.documentElement).getPropertyValue('--header-h'),
+                10
+              ) || 96;
+            const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 8);
+            window.scrollTo({ top, behavior: 'smooth' });
+          });
+        });
         scrollTimerRef.current = null;
         return;
       }
       attempts += 1;
-      if (attempts < 30) {
+      if (attempts < 35) {
         scrollTimerRef.current = window.setTimeout(tryScroll, 60);
       } else {
         scrollTimerRef.current = null;
       }
     };
-    scrollTimerRef.current = window.setTimeout(tryScroll, 40);
+    scrollTimerRef.current = window.setTimeout(tryScroll, 50);
   }, []);
 
   useEffect(() => {
@@ -242,6 +267,7 @@ export default function App() {
       const next = resolveHash(window.location.hash);
       setRoute(next);
       if (next.productId) setActiveProductId(next.productId);
+      if (next.policyId) setActivePolicyId(next.policyId);
       setCartOpen(false);
       setBlogIndex(null);
       scrollAfterRoute(next.anchor);
@@ -264,6 +290,7 @@ export default function App() {
         const next = resolveHash(targetHash);
         setRoute(next);
         if (next.productId) setActiveProductId(next.productId);
+        if (next.policyId) setActivePolicyId(next.policyId);
         scrollAfterRoute(next.anchor);
       } else {
         window.location.hash = targetHash;
@@ -293,13 +320,19 @@ export default function App() {
 
   // Give every page its own document title & meta description for sharing and tabs
   useEffect(() => {
+    const activePolicy = route.policyId ? getPolicyMetaById(route.policyId) : null;
     const meta =
       route.page === 'shop'
         ? {
             title: `${currentProduct.name} — SimplyCura`,
             description: currentProduct.line,
           }
-        : PAGE_META[route.page];
+        : activePolicy
+          ? {
+              title: `${activePolicy.title} — SimplyCura`,
+              description: activePolicy.summary,
+            }
+          : PAGE_META[route.page];
 
     document.title = meta.title;
     const setMeta = (selector: string, content: string) => {
@@ -311,7 +344,7 @@ export default function App() {
     setMeta('meta[property="og:description"]', meta.description);
     setMeta('meta[name="twitter:title"]', meta.title);
     setMeta('meta[name="twitter:description"]', meta.description);
-  }, [route.page, currentProduct.name, currentProduct.line]);
+  }, [route.page, route.policyId, currentProduct.name, currentProduct.line]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -361,27 +394,50 @@ export default function App() {
                 onOpenBlog={(idx) => setBlogIndex(idx)}
               />
             )}
-            {route.page === 'help' && <HelpPage />}
+            {route.page === 'help' && (
+              <HelpPage
+                activePolicyId={activePolicyId}
+                onSelectPolicy={(id) => {
+                  setActivePolicyId(id);
+                  handleNavigate(id);
+                }}
+              />
+            )}
           </Suspense>
         </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] py-14 text-[#4f4b74]">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
+      <footer className="border-t border-[#0e0b2b]/10 bg-[#f4f4f9] px-[max(5vw,18px)] pt-14 pb-10 text-[#4f4b74]">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_1.15fr_0.95fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <img src="/img/logo.png" alt="SimplyCura" className="h-12 w-auto" />
-            <p className="mt-4 max-w-[26em] text-[15px] leading-relaxed text-[#524e7e]">
+            <p className="mt-4 max-w-[26em] text-[14.5px] leading-relaxed text-[#4f4b74]">
               For everyday comfort and better sitting habits. Our products do not diagnose, treat or
               replace medical care.
             </p>
+            <a
+              href="#health-disclaimer"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigate('health-disclaimer');
+              }}
+              className="mt-2.5 inline-block text-[13px] font-semibold text-[#2e2874] no-underline transition hover:text-[#0e0b2b] hover:underline"
+            >
+              Read Health &amp; Product Disclaimer
+            </a>
           </div>
+
           <div className="flex flex-col">
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+              Explore
+            </p>
             {[
               ['posture', 'Posture'],
               ['doctors', 'What doctors say?'],
               ['solving', 'What we are solving?'],
               ['discover', 'Discover'],
-              ['help', 'Help and policies'],
+              ['help', 'Help & FAQ'],
+              ['dealer', 'Become a dealer'],
             ].map(([hash, label]) => (
               <a
                 key={hash}
@@ -390,18 +446,57 @@ export default function App() {
                   e.preventDefault();
                   handleNavigate(hash);
                 }}
-                className="py-1.5 text-[16px] font-medium text-[#1a1550] no-underline transition hover:text-[#2e2874]"
+                className="py-1 text-[15px] font-medium text-[#0e0b2b] no-underline transition hover:text-[#2e2874]"
               >
                 {label}
               </a>
             ))}
           </div>
-          <div className="space-y-1.5 text-[16px] text-[#1a1550]">
-            <p>+91 90195 35387</p>
-            <p>contactus@simplycura.com</p>
-            <p>@SimplyCura</p>
-            <p className="text-[#524e7e]">Bengaluru, India</p>
+
+          <div>
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+              Terms &amp; Policies
+            </p>
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1 p-0 sm:grid-cols-2">
+              {POLICY_META.map((pol) => (
+                <li key={pol.id}>
+                  <a
+                    href={`#${pol.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate(pol.id);
+                    }}
+                    className="block py-0.5 text-[14px] font-medium text-[#0e0b2b] no-underline transition hover:text-[#2e2874]"
+                  >
+                    {pol.shortTitle}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <div className="space-y-1.5 text-[15px] text-[#0e0b2b]">
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4f4b74]">
+              Contact
+            </p>
+            <p className="sc-num">+91 90195 35387</p>
+            <p>
+              <a
+                href="mailto:contactus@simplycura.com"
+                className="text-[#0e0b2b] no-underline transition hover:text-[#2e2874]"
+              >
+                contactus@simplycura.com
+              </a>
+            </p>
+            <p>@SimplyCura</p>
+            <p className="text-[13.5px] text-[#4f4b74]">Mon–Sat, 9:30 AM – 5:30 PM IST</p>
+            <p className="text-[13.5px] text-[#4f4b74]">Bengaluru, India</p>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 flex max-w-[1240px] flex-wrap items-center justify-between gap-3 border-t border-[#0e0b2b]/10 pt-5 text-[13px] text-[#4f4b74]">
+          <p className="m-0">&copy; 2027 SimplyCura Private Limited. All rights reserved.</p>
+          <p className="m-0">Policies effective 2 January 2027 &middot; www.simplycura.com</p>
         </div>
       </footer>
 
@@ -413,6 +508,10 @@ export default function App() {
           onBrowseSeats={() => {
             setCartOpen(false);
             handleNavigate('posture');
+          }}
+          onNavigatePolicy={(id) => {
+            setCartOpen(false);
+            handleNavigate(id);
           }}
         />
         <BlogDialog blogIndex={blogIndex} onClose={() => setBlogIndex(null)} />
