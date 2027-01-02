@@ -21,7 +21,10 @@ export function CartDialog({
   onNavigatePolicy,
 }: CartDialogProps) {
   const [payMsg, setPayMsg] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [consentError, setConsentError] = useState('');
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
   const items = PRODUCTS.filter((p) => (cart[p.id] || 0) > 0);
@@ -30,6 +33,7 @@ export function CartDialog({
 
   const handleClose = () => {
     setPayMsg('');
+    setConsentError('');
     onClose();
   };
 
@@ -40,6 +44,7 @@ export function CartDialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setPayMsg('');
+        setConsentError('');
         onClose();
       }
     };
@@ -49,6 +54,17 @@ export function CartDialog({
       lastFocusedRef.current?.focus();
     };
   }, [open, onClose]);
+
+  const handleCheckout = () => {
+    if (!acceptedTerms) {
+      setPayMsg('');
+      setConsentError('Please accept the Terms & Conditions and Privacy Policy before checkout.');
+      consentRef.current?.focus();
+      return;
+    }
+    setConsentError('');
+    setPayMsg('Policies accepted. Checkout opens once online payments go live.');
+  };
 
   return (
     <AnimatePresence>
@@ -173,19 +189,85 @@ export function CartDialog({
                 )}
               </div>
               {items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPayMsg('Checkout opens once prices and payments are set up.')
-                  }
-                  className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[3px] bg-[#fdb913] px-6 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] shadow-[0_8px_20px_rgba(118,82,0,0.2)] transition hover:bg-[#ffca45]"
-                >
-                  Checkout
-                </button>
+                <>
+                  <div
+                    className={`mb-3.5 rounded-[3px] border p-3.5 transition-colors ${
+                      consentError
+                        ? 'border-[#b45309] bg-[#fffbeb]'
+                        : acceptedTerms
+                          ? 'border-[#0e0b2b]/35 bg-white'
+                          : 'border-[#0e0b2b]/14 bg-[#f4f4f9]'
+                    }`}
+                  >
+                    <label
+                      htmlFor="cart-policy-consent"
+                      className="flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-[#0e0b2b]"
+                    >
+                      <input
+                        ref={consentRef}
+                        id="cart-policy-consent"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => {
+                          setAcceptedTerms(e.target.checked);
+                          if (e.target.checked) setConsentError('');
+                          setPayMsg('');
+                        }}
+                        aria-invalid={Boolean(consentError)}
+                        aria-describedby={consentError ? 'cart-consent-error' : undefined}
+                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-[2px] accent-[#0e0b2b]"
+                      />
+                      <span>
+                        I accept the{' '}
+                        <a
+                          href="#policies"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigatePolicy?.('policies');
+                          }}
+                          className="font-semibold text-[#2e2874] no-underline hover:underline"
+                        >
+                          Terms &amp; Conditions
+                        </a>{' '}
+                        and{' '}
+                        <a
+                          href="#privacy-policy"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigatePolicy?.('privacy-policy');
+                          }}
+                          className="font-semibold text-[#2e2874] no-underline hover:underline"
+                        >
+                          Privacy Policy
+                        </a>
+                        .
+                      </span>
+                    </label>
+                    {consentError && (
+                      <p
+                        id="cart-consent-error"
+                        role="alert"
+                        className="mt-2 text-[12.5px] font-semibold leading-snug text-[#9a4606]"
+                      >
+                        {consentError}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCheckout}
+                    className="inline-flex min-h-[52px] w-full items-center justify-center rounded-[3px] bg-[#fdb913] px-6 text-[15px] font-semibold whitespace-nowrap text-[#0e0b2b] shadow-[0_8px_20px_rgba(118,82,0,0.2)] transition hover:bg-[#ffca45]"
+                  >
+                    Checkout
+                  </button>
+                </>
               )}
-              <p role="status" className="mt-2.5 min-h-[1.5em] text-[15px] text-[#5b5788]">
-                {payMsg}
-              </p>
+              {payMsg && (
+                <p role="status" className="mt-2.5 text-[14px] font-medium text-[#2e2874]">
+                  {payMsg}
+                </p>
+              )}
               {onNavigatePolicy && (
                 <p className="mt-1 text-[12.5px] leading-relaxed text-[#4f4b74]">
                   Orders are subject to our{' '}
