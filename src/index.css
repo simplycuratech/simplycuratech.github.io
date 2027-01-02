@@ -298,6 +298,32 @@ input[type="range"].sc-range-ryg::-moz-range-thumb {
   animation-play-state: paused;
 }
 
+/* Subtle 60fps floating levitation for 3D stage callout cards & titles (compositor-only) */
+@keyframes sc-float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.sc-float-slow {
+  will-change: transform;
+  animation: sc-float-y 5.4s ease-in-out infinite;
+}
+
+.sc-float-mid {
+  will-change: transform;
+  animation: sc-float-y 6.2s ease-in-out -1.8s infinite;
+}
+
+.sc-float-deep {
+  will-change: transform;
+  animation: sc-float-y 7s ease-in-out -3.4s infinite;
+}
+
 /* Smooth reduced-motion fallback */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -306,6 +332,11 @@ input[type="range"].sc-range-ryg::-moz-range-thumb {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .sc-float-slow,
+  .sc-float-mid,
+  .sc-float-deep {
+    animation: none;
   }
   .sc-marquee-track {
     animation: none;

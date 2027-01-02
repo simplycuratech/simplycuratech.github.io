@@ -376,32 +376,34 @@ const UNIVERSAL_SPECS = {
 function DesignSpecCard({
   spec,
   compact = false,
+  floatClass = 'sc-float-slow',
 }: {
   spec: DesignSpecBlock;
   compact?: boolean;
+  floatClass?: 'sc-float-slow' | 'sc-float-mid' | 'sc-float-deep';
 }) {
   return (
     <div
-      className={`rounded-[3px] border border-[#0e0b2b]/12 bg-white/94 shadow-[0_12px_28px_rgba(14,11,43,0.08)] backdrop-blur-md ${
-        compact ? 'px-3 py-2 sm:px-3.5 sm:py-2.5' : 'px-3.5 py-2.5 lg:px-4 lg:py-3.5'
+      className={`${floatClass} rounded-[3px] border border-white/65 bg-white/45 ring-1 ring-[#0e0b2b]/10 shadow-[0_20px_44px_rgba(14,11,43,0.16),0_6px_16px_rgba(14,11,43,0.08)] backdrop-blur-md backdrop-saturate-150 ${
+        compact ? 'px-3 py-2 sm:px-3.5 sm:py-2.5' : 'px-3.5 py-2.5 md:px-4 md:py-3.5'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-        <span className="inline-block rounded-[2px] bg-[#fdb913] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#0e0b2b] sm:text-[11px]">
+        <span className="inline-block rounded-[2px] bg-[#fdb913] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#0e0b2b] shadow-[0_4px_10px_rgba(118,82,0,0.22)] sm:text-[11px]">
           {spec.tag}
         </span>
-        <span className="sc-num text-[11.5px] font-semibold text-[#2e2874] sm:text-[12px]">
+        <span className="sc-num text-[11.5px] font-semibold text-[#1f1958] sm:text-[12px]">
           {spec.subtitle}
         </span>
       </div>
-      <ul className="mt-1.5 m-0 list-none divide-y divide-[#0e0b2b]/8 p-0 sm:mt-2">
+      <ul className="mt-1.5 m-0 list-none divide-y divide-[#0e0b2b]/10 p-0 sm:mt-2">
         {spec.points.map((pt) => (
           <li
             key={pt}
-            className={`border-l-2 border-[#0e0b2b]/16 pl-2.5 font-normal leading-snug text-[#0e0b2b] first:pt-0.5 last:pb-0 ${
+            className={`border-l-2 border-[#0e0b2b]/22 pl-2.5 font-medium leading-snug text-[#0e0b2b] first:pt-0.5 last:pb-0 ${
               compact
                 ? 'py-0.5 text-[12px] sm:py-1 sm:text-[12.5px]'
-                : 'py-1 text-[12.5px] lg:py-1.5 lg:text-[13.5px]'
+                : 'py-1 text-[12.5px] md:py-1.5 md:text-[13.5px]'
             }`}
           >
             {pt}
@@ -502,9 +504,9 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       const aspect = w / h;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
-      const dist = aspect < 0.72 ? 2.42 : aspect < 1.0 ? 1.88 : aspect < 1.35 ? 1.54 : 1.44;
+      const dist = aspect < 0.72 ? 2.42 : aspect < 1.0 ? 1.96 : aspect < 1.35 ? 1.78 : 1.44;
       camera.position.set(0, aspect < 0.75 ? 0.34 : 0.36, dist);
-      camera.lookAt(0, aspect < 0.75 ? 0.04 : 0.18, 0);
+      camera.lookAt(0, aspect < 0.75 ? 0.08 : 0.18, 0);
     }
 
     function readScroll() {
@@ -557,25 +559,26 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       const assembleP = clamp01((t - 0.16) / 0.6);
       applyExplode(parts, assembleP);
 
-      // 2) Horizontal glide on desktop: RIGHT (+0.26) -> CENTER (0) -> LEFT (-0.26)
+      // 2) Horizontal glide on tablet/desktop (>= 768px): RIGHT -> CENTER -> LEFT
       const w = canvas.clientWidth || 0;
-      const isWide = w >= 1024;
+      const isWide = w >= 768;
+      const maxGlide = w >= 1024 ? 0.26 : 0.24;
       let glideX = 0;
       if (isWide) {
         if (t < 0.22) {
-          glideX = 0.26;
+          glideX = maxGlide;
         } else if (t < 0.34) {
-          glideX = 0.26 * (1 - easeInOutCubic((t - 0.22) / 0.12));
+          glideX = maxGlide * (1 - easeInOutCubic((t - 0.22) / 0.12));
         } else if (t < 0.68) {
           glideX = 0;
         } else if (t < 0.8) {
-          glideX = -0.26 * easeInOutCubic((t - 0.68) / 0.12);
+          glideX = -maxGlide * easeInOutCubic((t - 0.68) / 0.12);
         } else {
-          glideX = -0.26;
+          glideX = -maxGlide;
         }
       }
-      // On mobile/tablet keep chair lifted cleanly in the upper viewport above spec cards
-      const subtleLift = !isWide ? (w < 768 ? 0.11 : 0.07) : 0;
+      // On portrait mobile (< 768px), keep the 3D chair softly centered in the upper-middle
+      const subtleLift = !isWide ? 0.06 : 0;
       root.position.x = glideX;
       root.position.y = subtleLift;
 
@@ -694,105 +697,138 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
           </div>
         )}
 
-        {/* Universal Design Explained — 4 scroll-choreographed editorial stages */}
+        {/* Universal Design Explained — 4 scroll-choreographed floating glass stages */}
         <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1380px]">
-          {/* Beat 0 — Chair exploded on RIGHT, Materials & Comfort specs on LEFT */}
+          {/* Beat 0 — Chair exploded on RIGHT, floating Materials & Comfort specs on LEFT */}
           <div
             aria-hidden={beat !== 0}
-            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-8 lg:pb-0 ${
+            className={`absolute inset-0 flex flex-col justify-between px-4 pt-5 pb-6 transition-[opacity,transform] duration-400 sm:px-6 md:justify-center md:px-7 md:py-0 lg:px-8 ${
               beat === 0 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <div className="w-full max-w-[440px]">
-              <div className="mb-2 sm:mb-3">
-                <span className="sc-num inline-block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] sm:text-[12px]">
+            <div className="flex h-full flex-col justify-between md:h-auto md:w-full md:max-w-[350px] md:justify-center lg:max-w-[430px]">
+              <div className="sc-float-slow mb-2 sm:mb-3.5">
+                <span className="sc-num inline-block rounded-[2px] border border-white/65 bg-white/45 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] shadow-[0_8px_22px_rgba(14,11,43,0.12)] backdrop-blur-md sm:text-[12px]">
                   01 / 04 &middot; Materials &amp; Comfort
                 </span>
-                <h2 className="mt-0.5 text-[clamp(22px,3.1vw,38px)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#0e0b2b]">
+                <h2 className="mt-1.5 text-[clamp(22px,3.1vw,38px)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#0e0b2b] [text-shadow:0_8px_24px_rgba(14,11,43,0.14)]">
                   Universal Design Explained.
                 </h2>
               </div>
-              <div className="grid gap-1.5 sm:gap-2.5">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.bodyMaterial} compact />
-                <DesignSpecCard spec={UNIVERSAL_SPECS.cushionMaterial} compact />
-                <DesignSpecCard spec={UNIVERSAL_SPECS.breathableDesign} compact />
+              <div className="grid gap-2 sm:gap-3">
+                <DesignSpecCard
+                  spec={UNIVERSAL_SPECS.bodyMaterial}
+                  compact
+                  floatClass="sc-float-slow"
+                />
+                <DesignSpecCard
+                  spec={UNIVERSAL_SPECS.cushionMaterial}
+                  compact
+                  floatClass="sc-float-mid"
+                />
+                <DesignSpecCard
+                  spec={UNIVERSAL_SPECS.breathableDesign}
+                  compact
+                  floatClass="sc-float-deep"
+                />
               </div>
             </div>
           </div>
 
-          {/* Beat 1 — Chair rotating in CENTER, Ergonomic Architecture (L) + Biomechanics (R) */}
+          {/* Beat 1 — Chair rotating in CENTER, floating Ergonomic Architecture (L) + Biomechanics (R) */}
           <div
             aria-hidden={beat !== 1}
-            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-7 lg:pb-0 ${
+            className={`absolute inset-0 flex flex-col justify-between px-4 pt-5 pb-6 transition-[opacity,transform] duration-400 sm:px-6 md:justify-center md:px-6 md:py-0 lg:px-7 ${
               beat === 1 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <div className="mb-2 lg:absolute lg:top-6 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 lg:text-center">
-              <span className="sc-num inline-block rounded-[2px] border border-[#0e0b2b]/12 bg-white/92 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] backdrop-blur-md sm:text-[12px]">
+            <div className="self-center text-center md:absolute md:top-6 md:left-1/2 md:-translate-x-1/2">
+              <span className="sc-float-slow sc-num inline-block rounded-[2px] border border-white/65 bg-white/45 px-3.5 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] ring-1 ring-[#0e0b2b]/10 shadow-[0_14px_32px_rgba(14,11,43,0.14)] backdrop-blur-md backdrop-saturate-150 sm:text-[12px]">
                 02 / 04 &middot; Spinal Biomechanics
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-2 lg:flex lg:items-center lg:justify-between lg:gap-8">
-              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.coreArchitecture} />
+            <div className="grid grid-cols-1 gap-2.5 md:flex md:items-center md:justify-between md:gap-6">
+              <div className="w-full md:-mt-8 md:max-w-[244px] lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.coreArchitecture} floatClass="sc-float-slow" />
               </div>
-              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.biomechanicalBenefits} />
+              <div className="w-full md:mt-10 md:max-w-[244px] lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard
+                  spec={UNIVERSAL_SPECS.biomechanicalBenefits}
+                  floatClass="sc-float-mid"
+                />
               </div>
             </div>
           </div>
 
-          {/* Beat 2 — Chair assembling in CENTER, Flex 30° Bionic Shell (L) + Validation (R) */}
+          {/* Beat 2 — Chair assembling in CENTER, floating Flex 30° Bionic Shell (L) + Validation (R) */}
           <div
             aria-hidden={beat !== 2}
-            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-7 lg:pb-0 ${
+            className={`absolute inset-0 flex flex-col justify-between px-4 pt-5 pb-6 transition-[opacity,transform] duration-400 sm:px-6 md:justify-center md:px-6 md:py-0 lg:px-7 ${
               beat === 2 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <div className="mb-2 lg:absolute lg:top-6 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 lg:text-center">
-              <span className="sc-num inline-block rounded-[2px] border border-[#0e0b2b]/12 bg-white/92 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] backdrop-blur-md sm:text-[12px]">
+            <div className="self-center text-center md:absolute md:top-6 md:left-1/2 md:-translate-x-1/2">
+              <span className="sc-float-mid sc-num inline-block rounded-[2px] border border-white/65 bg-white/45 px-3.5 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] ring-1 ring-[#0e0b2b]/10 shadow-[0_14px_32px_rgba(14,11,43,0.14)] backdrop-blur-md backdrop-saturate-150 sm:text-[12px]">
                 03 / 04 &middot; Bionic Shell Flex
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-2 lg:flex lg:items-center lg:justify-between lg:gap-8">
-              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.flexMovement} />
+            <div className="grid grid-cols-1 gap-2.5 md:flex md:items-center md:justify-between md:gap-6">
+              <div className="w-full md:mt-10 md:max-w-[244px] lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.flexMovement} floatClass="sc-float-mid" />
               </div>
-              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.designValidation} />
+              <div className="w-full md:-mt-8 md:max-w-[244px] lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.designValidation} floatClass="sc-float-deep" />
               </div>
             </div>
           </div>
 
-          {/* Beat 3 — Chair locked assembled on LEFT, Portability & Compatibility + CTA on RIGHT */}
+          {/* Beat 3 — Chair locked assembled on LEFT, floating Portability & Compatibility + CTA on RIGHT */}
           <div
             aria-hidden={beat !== 3}
-            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-8 lg:pb-0 ${
+            className={`absolute inset-0 flex flex-col justify-between px-4 pt-5 pb-6 transition-[opacity,transform] duration-400 sm:px-6 md:justify-center md:px-7 md:py-0 lg:px-8 ${
               beat === 3 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <div className={`w-full max-w-[440px] lg:ml-auto ${beat === 3 ? 'pointer-events-auto' : ''}`}>
-              <div className="mb-2 sm:mb-3">
-                <span className="sc-num inline-block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] sm:text-[12px]">
+            <div
+              className={`flex h-full flex-col justify-between md:ml-auto md:h-auto md:w-full md:max-w-[350px] md:justify-center lg:max-w-[430px] ${
+                beat === 3 ? 'pointer-events-auto' : ''
+              }`}
+            >
+              <div className="sc-float-slow mb-2 sm:mb-3.5">
+                <span className="sc-num inline-block rounded-[2px] border border-white/65 bg-white/45 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] shadow-[0_8px_22px_rgba(14,11,43,0.12)] backdrop-blur-md sm:text-[12px]">
                   04 / 04 &middot; Built for Everyday Use
                 </span>
-                <h2 className="mt-0.5 text-[clamp(22px,2.8vw,34px)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#0e0b2b]">
+                <h2 className="mt-1.5 text-[clamp(22px,2.8vw,34px)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#0e0b2b] [text-shadow:0_8px_24px_rgba(14,11,43,0.14)]">
                   Foldable. Portable. Universal.
                 </h2>
               </div>
-              <div className="grid gap-1.5 sm:gap-2.5">
-                <DesignSpecCard spec={UNIVERSAL_SPECS.foldablePortable} compact />
-                <DesignSpecCard spec={UNIVERSAL_SPECS.weightHandling} compact />
-                <DesignSpecCard spec={UNIVERSAL_SPECS.universalCompatibility} compact />
+              <div>
+                <div className="grid gap-2 sm:gap-3">
+                  <DesignSpecCard
+                    spec={UNIVERSAL_SPECS.foldablePortable}
+                    compact
+                    floatClass="sc-float-slow"
+                  />
+                  <DesignSpecCard
+                    spec={UNIVERSAL_SPECS.weightHandling}
+                    compact
+                    floatClass="sc-float-mid"
+                  />
+                  <DesignSpecCard
+                    spec={UNIVERSAL_SPECS.universalCompatibility}
+                    compact
+                    floatClass="sc-float-deep"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={onNavigateProduct}
+                  tabIndex={beat === 3 ? 0 : -1}
+                  className="mt-3.5 inline-flex min-h-[44px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-7 text-[14.5px] font-medium whitespace-nowrap text-white shadow-[0_14px_30px_rgba(14,11,43,0.28)] transition hover:bg-[#2e2874] sm:mt-4 sm:min-h-[46px] sm:text-[15px]"
+                >
+                  See Adult Foldable
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onNavigateProduct}
-                tabIndex={beat === 3 ? 0 : -1}
-                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-7 text-[14.5px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874] sm:mt-4 sm:min-h-[46px] sm:text-[15px]"
-              >
-                See Adult Foldable
-              </button>
             </div>
           </div>
         </div>
