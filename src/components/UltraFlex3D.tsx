@@ -495,11 +495,22 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     let modelReady = false;
     let targetT = 0;
     let currentT = 0;
+    let lastW = 0;
+    let lastH = 0;
+    let lastDpr = 0;
 
-    function fitCamera() {
+    function fitCamera(force = false) {
       if (!canvas) return;
-      const w = canvas.clientWidth || 1;
-      const h = canvas.clientHeight || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.round(rect.width || canvas.clientWidth);
+      const h = Math.round(rect.height || canvas.clientHeight);
+      if (w < 16 || h < 16) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!force && w === lastW && h === lastH && dpr === lastDpr) return;
+      lastW = w;
+      lastH = h;
+      lastDpr = dpr;
+      renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       const aspect = w / h;
       camera.aspect = aspect;
@@ -517,9 +528,15 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       targetT = clamp01(-r.top / scrollable);
     }
 
-    fitCamera();
+    fitCamera(true);
     readScroll();
-    window.addEventListener('resize', fitCamera);
+    const onResize = () => {
+      fitCamera();
+      readScroll();
+    };
+    const ro = new ResizeObserver(onResize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener('resize', onResize);
     window.addEventListener('scroll', readScroll, { passive: true });
 
     loadChairGLB()
@@ -531,6 +548,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
         pipingMats = cloned.pipingMats;
         root.add(cloned.model);
         applyExplode(parts, 0);
+        fitCamera(true);
         modelReady = true;
         setLoaded(true);
       })
@@ -543,6 +561,10 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     const visObserver = new IntersectionObserver(
       (entries) => {
         isInView = entries.some((entry) => entry.isIntersecting);
+        if (isInView) {
+          fitCamera();
+          readScroll();
+        }
       },
       { threshold: 0.01 }
     );
@@ -551,6 +573,11 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     const renderLoop = (now: number) => {
       rafId = requestAnimationFrame(renderLoop);
       if (!isInView && modelReady) return;
+
+      // Self-heal canvas buffer & camera aspect on every rendered frame if layout changed
+      fitCamera();
+      if (lastW < 16 || lastH < 16) return;
+
       if (reducedMotion) currentT = targetT;
       else currentT += (targetT - currentT) * 0.085;
 
@@ -560,7 +587,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       applyExplode(parts, assembleP);
 
       // 2) Horizontal glide on tablet/desktop (>= 768px): RIGHT -> CENTER -> LEFT
-      const w = canvas.clientWidth || 0;
+      const w = lastW;
       const isWide = w >= 768;
       const maxGlide = w >= 1024 ? 0.26 : 0.24;
       let glideX = 0;
@@ -621,8 +648,9 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      ro.disconnect();
       visObserver.disconnect();
-      window.removeEventListener('resize', fitCamera);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', readScroll);
       renderer.dispose();
     };
@@ -636,7 +664,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       className="relative h-[400svh] bg-[#f5f5fb]"
     >
       <div
-        className="sc-stage-surface sticky w-full overflow-hidden"
+        className="sc-stage-surface sticky min-h-[420px] w-full overflow-hidden"
         style={{ top: 'var(--header-h, 102px)', height: 'calc(100svh - var(--header-h, 102px))' }}
       >
         <canvas
@@ -923,23 +951,41 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
     const sheenLift = new THREE.Color('#dbe8ef');
     const sheenTarget = new THREE.Color();
     let currentP = targetPRef.current;
+    let lastW = 0;
+    let lastH = 0;
+    let lastDpr = 0;
+    let cameraInitialized = false;
 
-    function fit() {
+    function syncSize(recenterCamera = false) {
       if (!canvas) return;
-      const w = canvas.clientWidth || 1;
-      const h = canvas.clientHeight || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.round(rect.width || canvas.clientWidth);
+      const h = Math.round(rect.height || canvas.clientHeight);
+      if (w < 16 || h < 16) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!recenterCamera && w === lastW && h === lastH && dpr === lastDpr) return;
+      lastW = w;
+      lastH = h;
+      lastDpr = dpr;
+      renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       const aspect = w / h;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
-      const dist = aspect < 0.78 ? 1.56 : 1.18;
-      camera.position.set(0.56, 0.4, dist);
-      controls.target.set(0, 0.18, 0);
-      controls.update();
+      if (!cameraInitialized || recenterCamera) {
+        cameraInitialized = true;
+        const dist = aspect < 0.78 ? 1.56 : 1.18;
+        camera.position.set(0.56, 0.4, dist);
+        controls.target.set(0, 0.18, 0);
+        controls.update();
+      }
     }
 
-    fit();
-    window.addEventListener('resize', fit);
+    syncSize(true);
+    const onResize = () => syncSize(false);
+    const ro = new ResizeObserver(onResize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener('resize', onResize);
 
     loadChairGLB()
       .then((src) => {
@@ -950,7 +996,7 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
         pipingMats = cloned.pipingMats;
         root.add(cloned.model);
         applyExplode(parts, currentP);
-        fit();
+        syncSize(true);
         setLoaded(true);
       })
       .catch(() => {
@@ -961,6 +1007,8 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
     let rafId = 0;
     const loop = () => {
       rafId = requestAnimationFrame(loop);
+      syncSize(false);
+      if (lastW < 16 || lastH < 16) return;
       currentP += (targetPRef.current - currentP) * 0.12;
       applyExplode(parts, currentP);
       const colLerp = reducedMotion ? 1 : 0.14;
@@ -985,7 +1033,8 @@ export function ProductViewer3D({ initialSwatchId }: { initialSwatchId?: string 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', fit);
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
       controls.dispose();
       renderer.dispose();
     };
