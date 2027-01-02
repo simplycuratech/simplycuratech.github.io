@@ -71,7 +71,6 @@ const ANCHOR_TO_PAGE: Record<string, PageName> = {
   plan: 'posture',
   check: 'science',
   neck: 'science',
-  videos: 'doctors',
   advice: 'doctors',
   stories: 'doctors',
   care: 'doctors',

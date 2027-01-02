@@ -50,10 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
     columns: [
       {
         heading: 'Listen',
-        links: [
-          { hash: 'doctors', label: 'Doctors and physios' },
-          { hash: 'videos', label: 'Feedback videos' },
-        ],
+        links: [{ hash: 'doctors', label: 'Doctors and physios' }],
       },
       {
         heading: 'Real people',

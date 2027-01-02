@@ -55,17 +55,9 @@ export function HelpPage() {
               <h3 className="text-[21px] font-medium">Policies</h3>
               <dl className="mt-3 text-[16px]">
                 {[
-                  [
-                    'Delivery',
-                    <>
-                      Across India.{' '}
-                      <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[15px] opacity-85">
-                        Days to confirm
-                      </span>
-                    </>,
-                  ],
-                  ['Returns and refunds', tbc],
-                  ['Warranty', tbc],
+                  ['Delivery', 'Across India.'],
+                  ['Returns and refunds', 'No returns'],
+                  ['Warranty', '1 year for manufacturing defect'],
                   ['Grievance officer', tbc],
                   ['Company and GSTIN', tbc],
                 ].map(([k, v], i) => (

@@ -239,6 +239,39 @@ input[type="range"].sc-range::-moz-range-thumb {
   box-shadow: 0 3px 10px rgba(14, 11, 43, 0.28);
 }
 
+/* Smooth Red -> Yellow -> Green posture infographic range track */
+input[type="range"].sc-range-ryg::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #dc2626 0%,
+    #e55f16 25%,
+    #eab308 50%,
+    #77b429 75%,
+    #16a34a 100%
+  );
+}
+input[type="range"].sc-range-ryg::-moz-range-track {
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #dc2626 0%,
+    #e55f16 25%,
+    #eab308 50%,
+    #77b429 75%,
+    #16a34a 100%
+  );
+}
+input[type="range"].sc-range-ryg::-webkit-slider-thumb {
+  margin-top: -10.5px;
+  background: var(--ryg-thumb, #16a34a);
+}
+input[type="range"].sc-range-ryg::-moz-range-thumb {
+  background: var(--ryg-thumb, #16a34a);
+}
+
 /* Right-to-left infinite trust logo marquee (compositor-only transform) */
 @keyframes sc-marquee {
   from {
@@ -254,6 +287,10 @@ input[type="range"].sc-range::-moz-range-thumb {
   width: max-content;
   will-change: transform;
   animation: sc-marquee 34s linear infinite;
+}
+
+.sc-marquee-reviews {
+  animation-duration: 54s;
 }
 
 .sc-marquee-wrap:hover .sc-marquee-track,

@@ -1,15 +1,8 @@
 import { useState } from 'react';
-import { PlayCircle } from 'lucide-react';
 import BlurText from '@/components/BlurText';
 import { ADVICE_ITEMS, STORIES } from '@/data/siteData';
 
 const STORY_FILTERS = ['All', 'Work', 'Home', 'Family', 'On the move'] as const;
-
-const VIDEO_SLOTS = [
-  { title: 'A physio on posture', bg: '#2e2874' },
-  { title: 'A parent on study time', bg: '#423aa3' },
-  { title: 'An office worker, week three', bg: '#1a1550' },
-];
 
 interface DoctorsPageProps {
   onNavigate: (hash: string) => void;
@@ -49,32 +42,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
         </div>
       </section>
 
-      <section id="videos" className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
-        <div className="mx-auto max-w-[1240px]">
-          <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
-            Watch and listen.
-          </h2>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {VIDEO_SLOTS.map((slot) => (
-              <div
-                key={slot.title}
-                style={{ background: slot.bg }}
-                className="flex aspect-[16/10] max-h-[440px] flex-col justify-between rounded-xl p-6 text-white sm:aspect-[4/5]"
-              >
-                <PlayCircle size={56} strokeWidth={1.3} aria-hidden="true" />
-                <div>
-                  <h3 className="text-[24px] font-medium leading-tight">{slot.title}</h3>
-                  <span className="mt-2.5 inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[15px] opacity-85">
-                    Video to add
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="advice" className="border-y border-[#2e2874]/10 bg-[#f5f5fb] px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
+      <section id="advice" className="border-b border-[#2e2874]/10 bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
         <div className="mx-auto max-w-[1240px]">
           <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
             Advice you can use today.
@@ -96,7 +64,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
         </div>
       </section>
 
-      <section id="stories" className="bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
+      <section id="stories" className="bg-[#f5f5fb] px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
         <div className="mx-auto max-w-[1240px]">
           <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
             Real people. Real routines.
@@ -124,7 +92,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
               shownStories.map((s) => (
                 <figure
                   key={s.author}
-                  className="m-0 flex flex-col justify-between gap-5 rounded-xl bg-[#f1f0fa] p-6 text-[18px] leading-[1.42]"
+                  className="m-0 flex flex-col justify-between gap-5 rounded-xl border border-[#0e0b2b]/10 bg-white p-6 text-[18px] leading-[1.42]"
                 >
                   <p>“{s.quote}”</p>
                   <figcaption className="text-[15px] text-[#5b5788]">{s.author}</figcaption>
@@ -152,7 +120,7 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
         </div>
       </section>
 
-      <section id="care" className="border-t border-[#2e2874]/10 bg-[#f5f5fb] px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
+      <section id="care" className="border-t border-[#2e2874]/10 bg-white px-[max(5vw,18px)] py-[clamp(56px,8vw,110px)] text-[#1a1550]">
         <div className="mx-auto max-w-[1240px]">
           <h2 className="text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.05] tracking-[-0.025em]">
             Know when to see a doctor.

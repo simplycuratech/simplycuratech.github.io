@@ -23,12 +23,6 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
     'Push your hips gently back. Feet flat.',
   ];
 
-  const tbc = (
-    <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[15px] opacity-85">
-      To confirm
-    </span>
-  );
-
   return (
     <main id="main-content" tabIndex={-1} className="bg-white text-[#1a1550]">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
@@ -205,17 +199,9 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
 
           <dl className="mt-7 text-[16px]">
             {[
-              [
-                'Delivery',
-                <>
-                  Across India.{' '}
-                  <span className="inline-block rounded-md border border-dashed border-current px-2.5 py-0.5 text-[15px] opacity-85">
-                    Days to confirm
-                  </span>
-                </>,
-              ],
-              ['Returns', tbc],
-              ['Warranty', tbc],
+              ['Delivery', 'Across India.'],
+              ['Returns', 'No returns'],
+              ['Warranty', '1 year for manufacturing defect'],
               ['Also on', 'Amazon'],
             ].map(([k, v], i) => (
               <div
@@ -252,7 +238,7 @@ export function ProductPage({ product, onNavigate, onAddToCart }: ProductPagePro
                 </span>,
               ],
               ['Weight', <span key="weight" className="sc-num">{product.weightGrams} g</span>],
-              [product.who === 'Kids' ? 'Age and weight limit' : 'Maximum user weight', tbc],
+              ['Maximum user weight', 'No maximum user weight.'],
               ['Country of origin', product.origin],
             ].map(([k, v], i) => (
               <div

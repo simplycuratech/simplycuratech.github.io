@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import BlurText from '@/components/BlurText';
 import CountUp from '@/components/CountUp';
@@ -17,6 +17,57 @@ const POSTURE_ROWS = [
   ['Eye comfort', 'Potentially increased eye strain', 'Better screen positioning'],
   ['Productivity', 'Discomfort can affect focus', 'Better sitting comfort'],
 ] as const;
+
+function lerpRgb(
+  a: readonly [number, number, number],
+  b: readonly [number, number, number],
+  t: number
+): string {
+  const c = Math.max(0, Math.min(1, t));
+  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * c)}, ${Math.round(
+    a[1] + (b[1] - a[1]) * c
+  )}, ${Math.round(a[2] + (b[2] - a[2]) * c)})`;
+}
+
+function lerpRgbAlpha(
+  a: readonly [number, number, number],
+  b: readonly [number, number, number],
+  t: number,
+  alpha: number
+): string {
+  const c = Math.max(0, Math.min(1, t));
+  return `rgba(${Math.round(a[0] + (b[0] - a[0]) * c)}, ${Math.round(
+    a[1] + (b[1] - a[1]) * c
+  )}, ${Math.round(a[2] + (b[2] - a[2]) * c)}, ${alpha})`;
+}
+
+// Continuous Red -> Yellow -> Green spectrum (WCAG-safe text stops + vivid indicator stops)
+const RYG_TEXT = [
+  [185, 28, 28] as const, // #b91c1c Red (contrast 6.47:1 on white)
+  [161, 98, 7] as const, // #a16207 Deep yellow-amber (contrast 4.92:1 on white)
+  [21, 128, 61] as const, // #15803d Green (contrast 5.14:1 on white)
+];
+const RYG_VIVID = [
+  [220, 38, 38] as const, // #dc2626 Red
+  [234, 179, 8] as const, // #eab308 Yellow
+  [22, 163, 74] as const, // #16a34a Green
+];
+
+function getRygColor(t: number, stops: readonly (readonly [number, number, number])[]) {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? lerpRgb(stops[0], stops[1], c * 2) : lerpRgb(stops[1], stops[2], (c - 0.5) * 2);
+}
+
+function getRygAlpha(
+  t: number,
+  stops: readonly (readonly [number, number, number])[],
+  alpha: number
+) {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5
+    ? lerpRgbAlpha(stops[0], stops[1], c * 2, alpha)
+    : lerpRgbAlpha(stops[1], stops[2], (c - 0.5) * 2, alpha);
+}
 
 interface HomePageProps {
   onNavigate: (hash: string) => void;
@@ -74,7 +125,12 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
 
   const activePosture = reducedMotion ? posture : smoothPosture;
   const t = Math.max(0, Math.min(1, activePosture / 100));
-  const isSupported = posture >= 50;
+  const isSupported = activePosture >= 50;
+  const rygTextColor = getRygColor(t, RYG_TEXT);
+  const rygVividColor = getRygColor(t, RYG_VIVID);
+  const rygSoftBg = getRygAlpha(t, RYG_VIVID, 0.11);
+  const rygBorder = getRygAlpha(t, RYG_VIVID, 0.36);
+  const statusLabel = activePosture < 34 ? 'High strain' : activePosture < 68 ? 'Transitional' : 'Supported';
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -187,36 +243,57 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
             </p>
             <input
               type="range"
-              className="sc-range"
+              className="sc-range sc-range-ryg"
+              style={{ '--ryg-thumb': rygVividColor } as CSSProperties}
               min={0}
               max={100}
               value={posture}
               onChange={(e) => setPosture(Number(e.target.value))}
               aria-label="Posture, from slouched to supported"
-              aria-valuetext={t < 0.5 ? `Slouched (${posture}%)` : `Supported (${posture}%)`}
+              aria-valuetext={`${statusLabel} (${Math.round(activePosture)}%)`}
             />
-            <div className="flex justify-between text-[13px] font-medium text-[#4f4b74]">
+            <div className="flex items-center justify-between gap-2 text-[13px] font-medium">
               <button
                 type="button"
                 onClick={() => setPosture(0)}
-                aria-pressed={!isSupported}
-                className={`rounded-[2px] px-2.5 py-0.5 transition ${
-                  !isSupported ? 'bg-[#0e0b2b] text-white' : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                aria-pressed={posture < 34}
+                style={
+                  posture < 34
+                    ? { backgroundColor: '#b91c1c', color: '#ffffff' }
+                    : undefined
+                }
+                className={`rounded-[2px] px-2.5 py-1 whitespace-nowrap transition-colors duration-200 ${
+                  posture < 34 ? 'font-semibold' : 'text-[#4f4b74] hover:text-[#b91c1c]'
                 }`}
               >
                 Slouched
               </button>
-              <span className="sc-num text-[12px] font-semibold text-[#4f4b74]">
-                {Math.round(activePosture)}% supported
+              <span
+                className="sc-num inline-flex items-center gap-2 rounded-[2px] border px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap"
+                style={{
+                  color: rygTextColor,
+                  backgroundColor: rygSoftBg,
+                  borderColor: rygBorder,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: rygVividColor }}
+                />
+                {Math.round(activePosture)}% &middot; {statusLabel}
               </span>
               <button
                 type="button"
                 onClick={() => setPosture(100)}
-                aria-pressed={isSupported}
-                className={`rounded-[2px] px-2.5 py-0.5 transition ${
-                  isSupported
-                    ? 'bg-[#fdb913] font-semibold text-[#0e0b2b]'
-                    : 'text-[#4f4b74] hover:text-[#0e0b2b]'
+                aria-pressed={posture >= 68}
+                style={
+                  posture >= 68
+                    ? { backgroundColor: '#15803d', color: '#ffffff' }
+                    : undefined
+                }
+                className={`rounded-[2px] px-2.5 py-1 whitespace-nowrap transition-colors duration-200 ${
+                  posture >= 68 ? 'font-semibold' : 'text-[#4f4b74] hover:text-[#15803d]'
                 }`}
               >
                 Supported
@@ -229,32 +306,34 @@ export function HomePage({ onNavigate, onAddToCart }: HomePageProps) {
               {POSTURE_ROWS.map(([label, bad, good]) => (
                 <li
                   key={label}
-                  className="flex flex-col justify-center bg-white px-3.5 py-2.5 text-[14px]"
+                  className="flex flex-col justify-center bg-white px-3.5 py-3 text-[14px]"
+                  style={{ borderLeft: `3px solid ${rygVividColor}` }}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[12px] font-medium text-[#4f4b74]">{label}</span>
                     <span
-                      className={`text-[11px] font-semibold ${
-                        isSupported ? 'text-[#8c6100]' : 'text-[#4f4b74]'
-                      }`}
+                      className="text-[11px] font-semibold"
+                      style={{ color: rygTextColor }}
                     >
-                      {isSupported ? 'Supported' : 'Slouched'}
+                      {statusLabel}
                     </span>
                   </div>
                   <span
-                    className={`mt-0.5 font-semibold leading-snug transition-colors duration-150 ${
-                      isSupported ? 'text-[#0e0b2b]' : 'text-[#2e2874]'
-                    }`}
+                    className="mt-1 font-semibold leading-snug"
+                    style={{ color: rygTextColor }}
                   >
                     {isSupported ? good : bad}
                   </span>
                   <div
                     aria-hidden="true"
-                    className="mt-2 h-[2px] w-full overflow-hidden bg-[#0e0b2b]/10"
+                    className="mt-2.5 h-[3px] w-full overflow-hidden rounded-[1px] bg-[#0e0b2b]/8"
                   >
                     <div
-                      className="sc-progress-fill h-full w-full origin-left"
-                      style={{ transform: `scaleX(${t.toFixed(3)})` }}
+                      className="h-full w-full origin-left rounded-[1px]"
+                      style={{
+                        transform: `scaleX(${t.toFixed(3)})`,
+                        backgroundColor: rygVividColor,
+                      }}
                     />
                   </div>
                 </li>
