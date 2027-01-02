@@ -283,14 +283,142 @@ function applyExplode(parts: PartEntry[], assembleP: number) {
   }
 }
 
+interface DesignSpecBlock {
+  tag: string;
+  subtitle: string;
+  points: readonly string[];
+}
+
+const UNIVERSAL_SPECS = {
+  bodyMaterial: {
+    tag: 'Body Material',
+    subtitle: 'High-Strength Polymer Shell',
+    points: [
+      'Medical-grade, non-toxic & skin-safe',
+      'Resistant to deformation over time',
+      'Lightweight, high-density polypropylene (PP)',
+    ],
+  },
+  cushionMaterial: {
+    tag: 'Cushion Material',
+    subtitle: 'Pressure-Optimized Comfort Layer',
+    points: [
+      'Pressure-relief zones under tailbone',
+      'Resists "bottoming out" with prolonged use',
+      'High-density foam for lumbar & pelvic support',
+    ],
+  },
+  breathableDesign: {
+    tag: 'Breathable Design',
+    subtitle: 'Ventilated for All-Day Comfort',
+    points: ['Airflow channels reduce heat build-up'],
+  },
+  coreArchitecture: {
+    tag: 'Core Ergonomic Architecture',
+    subtitle: 'Supports Natural Spinal Alignment',
+    points: [
+      'Stabilizes lumbar region during sitting',
+      'Encourages gentle anterior pelvic tilt',
+      'Contoured shell follows the natural spine S\u2011curve',
+    ],
+  },
+  biomechanicalBenefits: {
+    tag: 'Biomechanical Benefits',
+    subtitle: 'Designed to Reduce Sitting Stress',
+    points: [
+      'Lowers intradiscal pressure',
+      'Prevents slouched sitting posture',
+      'Distributes body weight evenly',
+    ],
+  },
+  flexMovement: {
+    tag: 'Flex & Micro-Movement',
+    subtitle: 'Engineered 30° Flex · Bionic Shell Shaped',
+    points: [
+      'Controlled flexibility, natural micro-movements',
+      'Prevents stiffness during prolonged sitting',
+      'Maintains posture without rigidity',
+    ],
+  },
+  designValidation: {
+    tag: 'Design Validation',
+    subtitle: 'Ergonomic Principles',
+    points: [
+      'Spinal biomechanics research',
+      'Tested for posture consistency',
+      'Designed for long sitting hours',
+    ],
+  },
+  foldablePortable: {
+    tag: 'Foldable & Portable',
+    subtitle: 'Smart Fold Design',
+    points: ['Folds flat for easy storage', 'Travel-friendly & easy to move'],
+  },
+  weightHandling: {
+    tag: 'Weight & Handling',
+    subtitle: 'Lightweight Yet Strong',
+    points: [
+      'Easy to lift and reposition',
+      'Stable under daily sitting loads',
+      'One design, universal usability',
+    ],
+  },
+  universalCompatibility: {
+    tag: 'Universal Compatibility',
+    subtitle: 'Fits Almost Any Seat',
+    points: [
+      'Suitable for home, school, office, travel',
+      'For chairs, floor, bed, sofa, car',
+    ],
+  },
+} as const satisfies Record<string, DesignSpecBlock>;
+
+function DesignSpecCard({
+  spec,
+  compact = false,
+}: {
+  spec: DesignSpecBlock;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className={`rounded-[3px] border border-[#0e0b2b]/12 bg-white/94 shadow-[0_12px_28px_rgba(14,11,43,0.08)] backdrop-blur-md ${
+        compact ? 'px-3 py-2 sm:px-3.5 sm:py-2.5' : 'px-3.5 py-2.5 lg:px-4 lg:py-3.5'
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+        <span className="inline-block rounded-[2px] bg-[#fdb913] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#0e0b2b] sm:text-[11px]">
+          {spec.tag}
+        </span>
+        <span className="sc-num text-[11.5px] font-semibold text-[#2e2874] sm:text-[12px]">
+          {spec.subtitle}
+        </span>
+      </div>
+      <ul className="mt-1.5 m-0 list-none divide-y divide-[#0e0b2b]/8 p-0 sm:mt-2">
+        {spec.points.map((pt) => (
+          <li
+            key={pt}
+            className={`border-l-2 border-[#0e0b2b]/16 pl-2.5 font-normal leading-snug text-[#0e0b2b] first:pt-0.5 last:pb-0 ${
+              compact
+                ? 'py-0.5 text-[12px] sm:py-1 sm:text-[12.5px]'
+                : 'py-1 text-[12.5px] lg:py-1.5 lg:text-[13.5px]'
+            }`}
+          >
+            {pt}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /* =========================================================================
-   1. Home Scroll-Choreographed 3D Showcase
-      ZERO cluttered CTA chips/buttons on the canvas.
-      As you scroll:
-        0% -> 30% : Wide Exploded view, positioned on the RIGHT
-       30% -> 68% : Glides to CENTER while rotating 360° showing rear shell
-                    & BOTH cutouts strictly below the hinge
-       68% -> 100%: Glides smoothly to the LEFT, locking cleanly Assembled
+   1. Home Scroll-Choreographed 3D Showcase — Universal Design Explained
+      As you scroll across 4 stages (400svh):
+        0% -> 25% : Exploded view on RIGHT | Body Material, Cushion, Breathable (LEFT)
+       25% -> 50% : Glides to CENTER rotating | Core Architecture (L) + Biomechanical (R)
+       50% -> 75% : Center finishing assembly | Flex 30° Bionic Shell (L) + Validation (R)
+       75% -> 100%: Glides to LEFT assembled | Foldable, Weight, Compatibility + CTA (RIGHT)
    ========================================================================= */
 export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () => void }) {
   const trackRef = useRef<HTMLElement>(null);
@@ -298,8 +426,8 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
-  const [beat, setBeat] = useState<0 | 1 | 2>(0);
-  const beatRef = useRef<0 | 1 | 2>(0);
+  const [beat, setBeat] = useState<0 | 1 | 2 | 3>(0);
+  const beatRef = useRef<0 | 1 | 2 | 3>(0);
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
   const targetFabricColRef = useRef(new THREE.Color(CUSHION_SWATCHES[0].cushionHex));
@@ -326,7 +454,7 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
-    camera.position.set(0.0, 0.34, 1.24);
+    camera.position.set(0.0, 0.34, 1.28);
     camera.lookAt(0, 0.19, 0);
 
     // Bright white gallery studio lighting so white PP shell keeps crisp sculpted contrast
@@ -374,9 +502,9 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       const aspect = w / h;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
-      const dist = aspect < 0.72 ? 2.28 : aspect < 1.0 ? 1.78 : aspect < 1.35 ? 1.36 : 1.22;
+      const dist = aspect < 0.72 ? 2.42 : aspect < 1.0 ? 1.88 : aspect < 1.35 ? 1.54 : 1.44;
       camera.position.set(0, aspect < 0.75 ? 0.34 : 0.36, dist);
-      camera.lookAt(0, aspect < 0.75 ? 0.12 : 0.18, 0);
+      camera.lookAt(0, aspect < 0.75 ? 0.04 : 0.18, 0);
     }
 
     function readScroll() {
@@ -425,26 +553,37 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       else currentT += (targetT - currentT) * 0.085;
 
       const t = currentT;
-      // 1) Explode -> Hold -> Smoothly Assemble
-      //    t in [0.00, 0.18]: wide exploded (0)
-      //    t in [0.18, 0.72]: smoothly assemble from 0 -> 1
-      //    t in [0.72, 1.00]: locked assembled (1)
-      const assembleP = clamp01((t - 0.18) / 0.54);
+      // 1) Explode -> Smoothly Assemble across Beats 1 & 2 -> Lock Assembled for Beat 3
+      const assembleP = clamp01((t - 0.16) / 0.6);
       applyExplode(parts, assembleP);
 
-      // 2) Horizontal glide across screen: RIGHT (+0.23) -> CENTER (0) -> LEFT (-0.23)
-      //    On narrow portrait screens keep horizontally centered so nothing crops!
-      const isWide = (canvas.clientWidth || 0) >= 920;
-      const glideX = isWide ? Math.cos(t * Math.PI) * 0.25 : 0;
-      const subtleLift = !isWide ? (t < 0.5 ? 0.06 : 0.02) : 0;
+      // 2) Horizontal glide on desktop: RIGHT (+0.26) -> CENTER (0) -> LEFT (-0.26)
+      const w = canvas.clientWidth || 0;
+      const isWide = w >= 1024;
+      let glideX = 0;
+      if (isWide) {
+        if (t < 0.22) {
+          glideX = 0.26;
+        } else if (t < 0.34) {
+          glideX = 0.26 * (1 - easeInOutCubic((t - 0.22) / 0.12));
+        } else if (t < 0.68) {
+          glideX = 0;
+        } else if (t < 0.8) {
+          glideX = -0.26 * easeInOutCubic((t - 0.68) / 0.12);
+        } else {
+          glideX = -0.26;
+        }
+      }
+      // On mobile/tablet keep chair lifted cleanly in the upper viewport above spec cards
+      const subtleLift = !isWide ? (w < 768 ? 0.11 : 0.07) : 0;
       root.position.x = glideX;
       root.position.y = subtleLift;
 
-      // 3) Choreographed 360° scroll rotation (starts slight 3/4, spins smoothly around rear hinge, lands at crisp hero 3/4)
+      // 3) Choreographed 360° scroll rotation across all 4 stages
       const idleFloat = reducedMotion ? 0 : Math.sin(now * 0.0005) * 0.035;
       root.rotation.y = -0.35 + t * (Math.PI * 2 + 0.65) + idleFloat;
 
-      // Smoothly lerp 3D cushion fabric, matched velvet sheen & piping colors toward active reference swatch
+      // Smoothly lerp 3D cushion fabric, matched velvet sheen & piping colors
       const colLerp = reducedMotion ? 1 : 0.14;
       sheenTarget.copy(targetFabricColRef.current).lerp(sheenLift, 0.22);
       for (const fm of fabricMats) {
@@ -461,8 +600,8 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
       shadowMat.opacity = 0.06 + 0.1 * assembleP;
       shadow.scale.setScalar(1.24 - 0.24 * assembleP);
 
-      // Throttle React state updates to avoid unnecessary rerenders
-      const nextBeat: 0 | 1 | 2 = t < 0.32 ? 0 : t < 0.68 ? 1 : 2;
+      // Throttle React state updates across the 4 Universal Design beats
+      const nextBeat: 0 | 1 | 2 | 3 = t < 0.25 ? 0 : t < 0.5 ? 1 : t < 0.75 ? 2 : 3;
       if (nextBeat !== beatRef.current) {
         beatRef.current = nextBeat;
         setBeat(nextBeat);
@@ -490,8 +629,8 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
     <section
       ref={trackRef}
       id="explore-3d"
-      aria-label="Ultra Flex scroll-choreographed 3D assembly"
-      className="relative h-[320svh] bg-[#f5f5fb]"
+      aria-label="Universal Design Explained — interactive 3D exploded assembly"
+      className="relative h-[400svh] bg-[#f5f5fb]"
     >
       <div
         className="sc-stage-surface sticky w-full overflow-hidden"
@@ -555,61 +694,106 @@ export function ScrollShowcase3D({ onNavigateProduct }: { onNavigateProduct: () 
           </div>
         )}
 
-        {/* Calm editorial narrative beats — sit opposite the gliding chair, zero floating buttons/chips */}
-        <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-[1320px] flex-col justify-end px-5 pb-8 md:justify-center md:px-10 md:pb-0">
-          {/* Beat 0 — Chair on RIGHT, text on LEFT */}
+        {/* Universal Design Explained — 4 scroll-choreographed editorial stages */}
+        <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1380px]">
+          {/* Beat 0 — Chair exploded on RIGHT, Materials & Comfort specs on LEFT */}
           <div
-            className={`max-w-[380px] transition-[opacity,transform] duration-500 ${
-              beat === 0
-                ? 'translate-y-0 opacity-100'
-                : 'pointer-events-none absolute translate-y-4 opacity-0'
+            aria-hidden={beat !== 0}
+            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-8 lg:pb-0 ${
+              beat === 0 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <h2 className="text-[clamp(30px,3.8vw,48px)] font-semibold leading-[1.03] tracking-[-0.03em] text-[#0e0b2b]">
-              Nine precision parts.
-            </h2>
-            <p className="mt-3 text-[16px] font-normal leading-relaxed text-[#524e7e] md:text-[18px]">
-              Smooth injection-molded PP shells paired with five contoured corduroy pads and stainless steel hinge pins.
-            </p>
+            <div className="w-full max-w-[440px]">
+              <div className="mb-2 sm:mb-3">
+                <span className="sc-num inline-block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] sm:text-[12px]">
+                  01 / 04 &middot; Materials &amp; Comfort
+                </span>
+                <h2 className="mt-0.5 text-[clamp(22px,3.1vw,38px)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#0e0b2b]">
+                  Universal Design Explained.
+                </h2>
+              </div>
+              <div className="grid gap-1.5 sm:gap-2.5">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.bodyMaterial} compact />
+                <DesignSpecCard spec={UNIVERSAL_SPECS.cushionMaterial} compact />
+                <DesignSpecCard spec={UNIVERSAL_SPECS.breathableDesign} compact />
+              </div>
+            </div>
           </div>
 
-          {/* Beat 1 — Chair rotating in CENTER, subtle caption low-left */}
+          {/* Beat 1 — Chair rotating in CENTER, Ergonomic Architecture (L) + Biomechanics (R) */}
           <div
-            className={`max-w-[340px] self-start rounded-[3px] border border-[#0e0b2b]/12 bg-white/92 px-5 py-4 shadow-[0_10px_28px_rgba(14,11,43,0.08)] backdrop-blur-md transition-[opacity,transform] duration-500 md:mt-auto md:mb-10 ${
-              beat === 1
-                ? 'translate-y-0 opacity-100'
-                : 'pointer-events-none absolute translate-y-4 opacity-0'
+            aria-hidden={beat !== 1}
+            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-7 lg:pb-0 ${
+              beat === 1 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <h2 className="text-[clamp(22px,2.4vw,30px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#1a1550]">
-              Built around a dual-slot hinge.
-            </h2>
-            <p className="mt-1.5 text-[14px] font-normal leading-snug text-[#524e7e] md:text-[15px]">
-              Solid backrest bridge above. Both ventilation cutouts below the hinge line.
-            </p>
+            <div className="mb-2 lg:absolute lg:top-6 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 lg:text-center">
+              <span className="sc-num inline-block rounded-[2px] border border-[#0e0b2b]/12 bg-white/92 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] backdrop-blur-md sm:text-[12px]">
+                02 / 04 &middot; Spinal Biomechanics
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 lg:flex lg:items-center lg:justify-between lg:gap-8">
+              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.coreArchitecture} />
+              </div>
+              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.biomechanicalBenefits} />
+              </div>
+            </div>
           </div>
 
-          {/* Beat 2 — Chair settled on LEFT, text + single link on RIGHT */}
+          {/* Beat 2 — Chair assembling in CENTER, Flex 30° Bionic Shell (L) + Validation (R) */}
           <div
-            className={`max-w-[380px] md:ml-auto transition-[opacity,transform] duration-500 ${
-              beat === 2
-                ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none absolute translate-y-4 opacity-0'
+            aria-hidden={beat !== 2}
+            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-7 lg:pb-0 ${
+              beat === 2 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
-            <h2 className="text-[clamp(30px,3.8vw,48px)] font-semibold leading-[1.03] tracking-[-0.03em] text-[#0e0b2b]">
-              Locked in one motion.
-            </h2>
-            <p className="mt-3 text-[16px] font-normal leading-relaxed text-[#4f4b74] md:text-[18px]">
-              No tools. No straps. No batteries. Unfold on chairs, sofas, floors, or car seats.
-            </p>
-            <button
-              type="button"
-              onClick={onNavigateProduct}
-              className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-7 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874]"
-            >
-              See Adult Foldable
-            </button>
+            <div className="mb-2 lg:absolute lg:top-6 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 lg:text-center">
+              <span className="sc-num inline-block rounded-[2px] border border-[#0e0b2b]/12 bg-white/92 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0e0b2b] backdrop-blur-md sm:text-[12px]">
+                03 / 04 &middot; Bionic Shell Flex
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 lg:flex lg:items-center lg:justify-between lg:gap-8">
+              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.flexMovement} />
+              </div>
+              <div className="w-full lg:max-w-[292px] xl:max-w-[310px]">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.designValidation} />
+              </div>
+            </div>
+          </div>
+
+          {/* Beat 3 — Chair locked assembled on LEFT, Portability & Compatibility + CTA on RIGHT */}
+          <div
+            aria-hidden={beat !== 3}
+            className={`absolute inset-0 flex flex-col justify-end px-4 pb-4 transition-[opacity,transform] duration-400 sm:px-6 lg:justify-center lg:px-8 lg:pb-0 ${
+              beat === 3 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+            }`}
+          >
+            <div className={`w-full max-w-[440px] lg:ml-auto ${beat === 3 ? 'pointer-events-auto' : ''}`}>
+              <div className="mb-2 sm:mb-3">
+                <span className="sc-num inline-block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#2e2874] sm:text-[12px]">
+                  04 / 04 &middot; Built for Everyday Use
+                </span>
+                <h2 className="mt-0.5 text-[clamp(22px,2.8vw,34px)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#0e0b2b]">
+                  Foldable. Portable. Universal.
+                </h2>
+              </div>
+              <div className="grid gap-1.5 sm:gap-2.5">
+                <DesignSpecCard spec={UNIVERSAL_SPECS.foldablePortable} compact />
+                <DesignSpecCard spec={UNIVERSAL_SPECS.weightHandling} compact />
+                <DesignSpecCard spec={UNIVERSAL_SPECS.universalCompatibility} compact />
+              </div>
+              <button
+                type="button"
+                onClick={onNavigateProduct}
+                tabIndex={beat === 3 ? 0 : -1}
+                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-[3px] bg-[#0e0b2b] px-7 text-[14.5px] font-medium whitespace-nowrap text-white shadow-[0_10px_24px_rgba(14,11,43,0.18)] transition hover:bg-[#2e2874] sm:mt-4 sm:min-h-[46px] sm:text-[15px]"
+              >
+                See Adult Foldable
+              </button>
+            </div>
           </div>
         </div>
       </div>
