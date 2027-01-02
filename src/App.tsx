@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { FloatingNavbar } from '@/components/FloatingNavbar';
-import { BlogDialog, CartDialog } from '@/components/CartAndBlogDialogs';
+import { CartDialog, BlogDialog } from '@/components/CartAndBlogDialogs';
+import { SnakeCtaLauncher } from '@/components/SnakeCtaLauncher';
 import { HomePage } from '@/pages/HomePage';
 import { getProductById, PRODUCTS } from '@/data/siteData';
 import { getPolicyMetaById, isPolicyId, POLICY_META, type PolicyId } from '@/data/policyMeta';
@@ -515,6 +516,10 @@ export default function App() {
           }}
         />
         <BlogDialog blogIndex={blogIndex} onClose={() => setBlogIndex(null)} />
+        <SnakeCtaLauncher
+          suppressed={cartOpen || blogIndex !== null}
+          onBrowseSeats={() => handleNavigate('posture')}
+        />
       </div>
     </MotionConfig>
   );
